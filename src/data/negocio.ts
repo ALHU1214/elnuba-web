@@ -1,7 +1,7 @@
 // Datos del negocio: la única fuente para toda la web.
 // Solo datos verificados (ver ../../../CLAUDE.md). Lo que falta va a null y se ve como [PENDIENTE].
 
-export const PUBLICADA = false; // true cuando se publique en el dominio definitivo (quita el noindex)
+export const PUBLICADA = true; // true cuando se publique en el dominio definitivo (quita el noindex)
 
 // Horarios (16-nov-2026, los dos los pasó Álvaro). De aquí salen el texto de la web (una línea por tramo), la frase de la
 // pregunta frecuente y los datos para Google (openingHoursSpecification en seo.ts). horas vacío = cerrado.

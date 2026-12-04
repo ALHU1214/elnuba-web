@@ -1,6 +1,5 @@
 # Publica la web en GitHub Pages cada vez que se sube un cambio a main (10-nov-2026).
-# Versión de prueba en https://alhu1214.github.io/elnuba-web/ (con noindex mientras PUBLICADA = false).
-# Cuando esté el dominio de ELNUBA: quitar SITE_URL y BASE_PATH de abajo y añadir public/CNAME con el dominio.
+# Desde el 4-dic-2026 se publica en https://elnuba.es (public/CNAME).
 name: Publicar en GitHub Pages
 
 on:
@@ -28,9 +27,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-        env:
-          SITE_URL: https://alhu1214.github.io
-          BASE_PATH: /elnuba-web
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
