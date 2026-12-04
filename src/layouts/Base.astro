@@ -39,6 +39,8 @@ const robots = !PUBLICADA ? 'noindex, nofollow' : indexar ? null : 'noindex, fol
     <meta name="description" content={descripcion} />
     {!sinCanonica && <link rel="canonical" href={canonica} />}
     {robots && <meta name="robots" content={robots} />}
+    {/* Verificación de Bing Webmaster Tools (4-dic-2026) */}
+    <meta name="msvalidate.01" content="B5A9F40077D1283F31AB5BA075721DAD" />
     <link rel="preload" href={fuenteTexto} as="font" type="font/woff2" crossorigin />
     {/* Iconos (13-nov-2026): Google pide un múltiplo de 48 px; el .ico lo piden solos los navegadores; el de Apple, con fondo */}
     <link rel="icon" href={ruta('/favicon.ico')} sizes="48x48" />
