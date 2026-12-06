@@ -73,7 +73,8 @@ const pasos = [
       </div>
 
       <figure class="entra-tarde relative col-span-2 aspect-[4/3] overflow-hidden rounded-[2rem] sm:aspect-[16/10] lg:col-span-5 lg:aspect-auto lg:min-h-[16rem]">{/* 4:3 en el móvil (24-nov-2026), con su propio recorte: Foto.astro */}
-        <Foto src="/img/lapices-abanico.webp" alt="Lápices de colores colocados en círculo sobre fondo blanco" width={960} height={720} sizes="(min-width: 1280px) 510px, (min-width: 1024px) 40vw, 100vw" loading="eager" fetchpriority="high" class="absolute inset-0 size-full object-cover" />
+        {/* 6-dic-2026 (Álvaro): su imagen con el logo a la izquierda y la tienda a la derecha (proyecto/imagenes-generadas/elnuba-portada-logo-tienda.png). Pegada a la izquierda para que el logo no se corte */}
+        <Foto src="/img/portada-interior.webp" alt="Logo de ELNUBA Distribuciones de Papelería junto al interior de su tienda en Los Majuelos, con estanterías llenas de material escolar y de oficina" width={960} height={540} sizes="(min-width: 1280px) 510px, (min-width: 1024px) 40vw, 100vw" loading="eager" fetchpriority="high" class="absolute inset-0 size-full object-cover object-left" />
       </figure>
 
       {/* Los años: lo que más quiere destacar Gonzalo. "+35" (Álvaro, 11-nov-2026); el + no cuenta, solo el número.
@@ -192,9 +193,9 @@ const pasos = [
             <Icono nombre="correo" />
             Mandar mi lista por correo
           </a>
-          <a href={telHref} class="btn-secundario">Llamar al {negocio.telefono}</a>
+          <a href={telHref} class="movil-sobra btn-secundario">Llamar al {negocio.telefono}</a>
         </div>
-        <CopiarCorreo />
+        <CopiarCorreo class="movil-sobra" />
       </div>
     </div>
   </section>

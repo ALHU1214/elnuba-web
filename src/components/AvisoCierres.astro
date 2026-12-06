@@ -1,0 +1,51 @@
+---
+// Aviso de días cerrados y horarios especiales (6-dic-2026, Álvaro: "que los días que aviso en Google que están cerrados
+// aparezcan también en la web"). Los datos vienen de la ficha de Google (cierres.ts). Si no hay ninguno, no se pinta nada.
+//  - variante "barra": franja amarilla bajo la cabecera, en todas las páginas, para que se vea antes de ir.
+//  - variante "lista": debajo del horario (pie, Contacto y la tienda de Nosotros).
+// En el navegador se quitan los días que ya han pasado (por si la web lleva un día sin construirse).
+// La franja avisa de los próximos 7 días y la lista, de los próximos 31 (cierres.ts).
+import { diasBarra, diasLista, fechaLarga, textoDia } from '../data/cierres';
+
+interface Props { variante?: 'barra' | 'lista'; class?: string }
+const { variante = 'lista', class: clase = '' } = Astro.props;
+const dias = (variante === 'barra' ? diasBarra : diasLista).map((d) => ({ fecha: d.fecha, cuando: fechaLarga(d.fecha), que: textoDia(d) }));
+const reloj = 'M12 7v5l3.5 2';
+---
+{dias.length > 0 && (variante === 'barra' ? (
+  <div class="mx-auto mt-2.5 max-w-7xl px-4 md:mt-3 md:px-6" data-aviso-dias>
+    <p class="aviso-barra">
+      <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round]"><circle cx="12" cy="12" r="9" /><path d={reloj} /></svg>
+      <span><strong>Horario especial:</strong>{' '}
+        {dias.map((d, i) => <span data-fecha={d.fecha}>{i > 0 && ' · '}el {d.cuando}, <strong>{d.que}</strong></span>)}
+      </span>
+    </p>
+  </div>
+) : (
+  <div class:list={['aviso-lista', clase]} data-aviso-dias>
+    <p class="aviso-lista-titulo">Días especiales</p>
+    <ul>
+      {dias.map((d) => <li data-fecha={d.fecha}>{d.cuando.charAt(0).toUpperCase() + d.cuando.slice(1)}: <strong>{d.que}</strong></li>)}
+    </ul>
+  </div>
+))}
+
+<script>
+  // Fuera los días que ya han pasado (hoy en Canarias) y los avisos que se queden vacíos
+  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Atlantic/Canary' }).format(new Date());
+  document.querySelectorAll<HTMLElement>('[data-fecha]').forEach((el) => { if ((el.dataset.fecha ?? '') < hoy) el.remove(); });
+  document.querySelectorAll<HTMLElement>('[data-aviso-dias]').forEach((el) => { if (!el.querySelector('[data-fecha]')) el.remove(); });
+</script>
+
+<style>
+  .aviso-barra {
+    display: flex; align-items: flex-start; gap: .65rem; padding: .8rem 1.15rem; border-radius: 1.25rem;
+    background: var(--color-amarillo); color: var(--color-tinta); font-size: .9375rem; line-height: 1.4;
+  }
+  .aviso-barra svg { margin-top: .05rem; }
+  .aviso-lista { margin-top: 1rem; font-size: .9375rem; line-height: 1.5; }
+  .aviso-lista-titulo { font-size: .75rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--color-naranja-oscuro); }
+  .aviso-lista ul { margin-top: .35rem; display: grid; gap: .15rem; }
+  :global(footer) .aviso-lista-titulo, :global(.zona-oscura) .aviso-lista-titulo, :global(.horario-oscuro) .aviso-lista-titulo { color: var(--color-amarillo); }
+  :global(footer) .aviso-lista strong { color: #fff; }
+</style>

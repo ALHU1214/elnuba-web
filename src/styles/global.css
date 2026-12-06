@@ -216,6 +216,8 @@ li:nth-child(3n) .icono-tile { background: #ffdcdc; color: #b42323; }
   transition: background-size 1s cubic-bezier(.65, 0, .35, 1) .45s;
 }
 .lista-pasos { border-bottom: 1px solid rgb(19 32 58 / .15); }
+/* 6-dic-2026: dentro del bloque blanco de Colegios, sin la raya de arriba (el borde del bloque ya cierra) */
+.bloque > .lista-pasos li:first-child { border-top: 0; padding-top: 0; }
 .lista-pasos li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem; align-items: start; padding: 1.5rem 0; border-top: 1px solid rgb(19 32 58 / .15); }
 .lista-paso { font-size: clamp(1.45rem, 2.3vw, 1.95rem); line-height: 1.15; }
 .lista-casilla { width: 2.6rem; height: 2.6rem; margin-top: -.15rem; overflow: visible; }
@@ -1039,4 +1041,45 @@ header[data-con-sombra] .barra { box-shadow: 0 2px 6px rgb(19 32 58 / .07), 0 18
   /* Cómo pedir a 320 px: "presupuesto" no cabía junto al número (se salía 5 px) */
   .viaje-paso { grid-template-columns: 2.9rem minmax(0, 1fr); column-gap: .6rem; }
   .viaje-num { font-size: 2.3rem; }
+}
+
+/* ===== MÓVIL COMPACTO (6-dic-2026, Álvaro: "en el móvil queda muy largo; reorganízala como un experto") =====
+   Medido a 390 px antes del cambio: inicio 6.854 px (8,1 pantallas), Nosotros 6.625, Empresas 5.916, Colegios 5.776.
+   Criterios (NN/g y Baymard): en el móvil la gente deja de bajar antes del final de una página muy larga; se quita lo
+   repetido antes que el contenido. En el móvil ya hay una barra fija con "Pedir presupuesto" y llamar (BarraContacto),
+   así que sobran los botones de "Llamar al…" y las líneas de "o escribe a… Copiar" repetidos en cada sección (se dejan
+   los de la portada y la cabecera, que es donde la barra todavía no se ve). Por debajo de 768 px, como la barra. */
+@media (max-width: 767px) {
+  .movil-sobra { display: none !important; }
+
+
+  /* Bloque final: más apretado (sin "o escribe a", que ya está en el pie) */
+  .final { padding: 1.75rem 1.5rem; }
+  .final-reparto { gap: 1.5rem; }
+  .final-titulo + p { margin-top: .75rem; }
+  .final .btn-primario { margin-top: 1.25rem; }
+  .final .antetitulo + .final-titulo { margin-top: .9rem; }
+  .final-llamar { padding-top: 1.25rem; }
+
+  /* Pie: sin la columna de enlaces (están en el menú), con menos aire y el horario en filas de una línea */
+  footer > div:nth-child(2) { padding-top: 2.25rem; padding-bottom: 1.75rem; }
+  .pie-reparto { gap: 1.5rem; }
+  .pie-reparto img { height: 2.75rem; }
+  .pie-columnas { gap: 1.5rem; }
+  .pie-horario { grid-template-columns: auto auto; justify-content: start; column-gap: 1.25rem; align-items: baseline; }
+  .pie-horario dt:not(:first-child) { margin-top: .35rem; }
+  .pie-horario dd { font-size: 1.1rem; }
+  .pie-columnas > :nth-child(2) { grid-column: 1 / -1; } /* sin "La web", el horario va a lo ancho */
+  .pie-horario dt { white-space: nowrap; }
+
+  /* Dibujos grandes, algo más pequeños: el +35 de Nosotros y la caja del pedido de Empresas */
+  .anios-trazo { max-width: 15rem; }
+  .encabezado-extra .caja-pedido { width: 8.5rem; }
+}
+/* Servicios en el móvil (hasta 639 px; desde 640 van en tres columnas): los tres en un solo bloque, en filas separadas
+   por una raya (antes tres bloques: 288 px) */
+@media (max-width: 639px) {
+  .servicios ul { gap: 0; background: #fff; border-radius: var(--radius-3xl); box-shadow: 0 1px 2px rgb(19 32 58 / .04), 0 14px 34px -22px rgb(19 32 58 / .25); }
+  .servicios li { background: none; box-shadow: none; border-radius: 0; min-height: 0; padding: .8rem 1.25rem; }
+  .servicios li + li { border-top: 1px solid var(--color-linea); }
 }

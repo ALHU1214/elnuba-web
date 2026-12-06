@@ -1,0 +1,62 @@
+---
+// Pila de libros de Nosotros (6-dic-2026, Álvaro: "no pongas foto, pero haz algo vistoso"; después: "piénsalo mejor,
+// algo para móvil, que es donde más gente lo ve"). En la cabecera, en lugar de foto: libros y cuadernos TUMBADOS, uno
+// encima de otro, con los colores del logo, y en cada lomo algo que venden de verdad (la lista de la descripción de la
+// ficha de Google, confirmada). Tumbados, el texto se lee en horizontal y grande en el móvil (de pie había que torcer la
+// cabeza y la letra quedaba en 11 px). Al cargar caen uno a uno, empezando por el de abajo; con ratón, el libro que
+// señalas sale un poco de la pila. Con "reducir movimiento" se ve ya apilada.
+const libros = [
+  { t: 'Regalo', c: 'rojo', ancho: 58, x: 14, giro: -2 },
+  { t: 'Libros infantiles', c: 'amarillo', ancho: 72, x: 4, giro: 1 },
+  { t: 'Libros jurídicos', c: 'tinta', ancho: 80, x: 9, giro: 0 },
+  { t: 'Tóner y cartuchos', c: 'naranja', ancho: 76, x: 3, giro: -1 },
+  { t: 'Folios y papel', c: 'blanco', ancho: 86, x: 7, giro: .5 },
+  { t: 'Material de oficina', c: 'rojo', ancho: 84, x: 2, giro: 0 },
+  { t: 'Agendas', c: 'amarillo', ancho: 74, x: 12, giro: -.5 },
+  { t: 'Libros de texto', c: 'tinta', ancho: 90, x: 4, giro: .5 },
+  { t: 'Material escolar', c: 'naranja', ancho: 94, x: 3, giro: 0 },
+];
+const n = libros.length;
+---
+<div class="pila-libros bloque relative flex h-full flex-col overflow-hidden px-5 pt-6 pb-5 sm:px-8 sm:pt-7">
+  <p class="text-xs font-bold tracking-[.2em] text-gris uppercase">Lo que encontrarás</p>
+  <ul class="mt-auto pt-5" aria-label="Lo que vendemos">
+    {libros.map((l, i) => (
+      <li class:list={['libro', `libro-${l.c}`]} style={`--abajo:${n - 1 - i}; width:${l.ancho}%; margin-left:${l.x}%; rotate:${l.giro}deg`}>
+        <span>{l.t}</span>
+      </li>
+    ))}
+  </ul>
+  <div aria-hidden="true" class="balda -mx-2 mt-1 h-2.5 rounded-full"></div>
+</div>
+
+<style>
+  .libro {
+    position: relative; display: flex; align-items: center; height: 2.05rem; padding: 0 1.25rem; margin-top: 3px;
+    border-radius: 4px; font-size: .82rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap;
+    /* volumen del lomo: luz arriba y sombra abajo */
+    box-shadow: inset 0 3px 0 rgb(255 255 255 / .2), inset 0 -4px 0 rgb(0 0 0 / .13);
+    animation: libro-cae .6s cubic-bezier(.34, 1.35, .64, 1) both; animation-delay: calc(.25s + var(--abajo) * 85ms);
+    transition: translate .35s cubic-bezier(.22, 1, .36, 1);
+  }
+  /* los filetes de los extremos, como en las tapas de un libro */
+  .libro::before, .libro::after { content: ''; position: absolute; top: 5px; bottom: 6px; width: 2px; background: currentColor; opacity: .3; }
+  .libro::before { left: 8px; }
+  .libro::after { right: 8px; }
+  .libro span { overflow: hidden; text-overflow: ellipsis; }
+  .libro-naranja { background: var(--color-naranja); color: var(--color-tinta); }
+  .libro-tinta { background: var(--color-tinta); color: #fff; }
+  .libro-amarillo { background: var(--color-amarillo); color: var(--color-tinta); }
+  .libro-rojo { background: var(--color-rojo); color: #fff; }
+  .libro-blanco { background: #fff; color: var(--color-tinta); outline: 1.5px solid var(--color-linea); outline-offset: -1.5px; }
+  .balda { background: var(--color-madera); box-shadow: 0 6px 14px -6px rgb(19 32 58 / .35); }
+  @media (max-width: 639px) { .libro { height: 1.8rem; font-size: .78rem; margin-top: 2px; } } /* móvil compacto (6-dic-2026) */
+  @media (min-width: 1024px) { .libro { height: 2.15rem; font-size: .86rem; } }
+  @media (hover: hover) { .libro:hover { translate: 14px 0; } }
+  @keyframes libro-cae {
+    0% { transform: translateY(-260%); opacity: 0; }
+    35% { opacity: 1; }
+    100% { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .libro { animation: none; } }
+</style>

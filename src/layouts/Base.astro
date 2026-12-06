@@ -4,6 +4,7 @@ import '../styles/global.css';
 import Cabecera from '../components/Cabecera.astro';
 import Pie from '../components/Pie.astro';
 import BarraContacto from '../components/BarraContacto.astro';
+import AvisoCierres from '../components/AvisoCierres.astro';
 import Efectos from '../components/Efectos.astro';
 import ElegirCorreo from '../components/ElegirCorreo.astro';
 import Consentimiento from '../components/Consentimiento.astro';
@@ -67,6 +68,8 @@ const robots = !PUBLICADA ? 'noindex, nofollow' : indexar ? null : 'noindex, fol
   <body class="pb-20 md:pb-0">
     <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2">Saltar al contenido</a>
     <Cabecera correo={correo} />
+    {/* 6-dic-2026: días cerrados u horario especial de la ficha de Google (solo si hay alguno en los próximos 7 días) */}
+    <AvisoCierres variante="barra" />
     <main id="contenido"><slot /></main>
     <Pie />
     <BarraContacto correo={correo} />

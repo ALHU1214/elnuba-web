@@ -1,14 +1,20 @@
 # Publica la web en GitHub Pages cada vez que se sube un cambio a main (10-nov-2026).
 # Desde el 4-dic-2026 se publica en https://elnuba.es (public/CNAME).
+# 6-dic-2026: también cada día a las 6:00 (hora de Canarias en invierno), para traer de la ficha de Google los días
+# cerrados y los horarios especiales (scripts/cierres-google.mjs, con los secretos GBP_…) y para que los avisos de esos
+# días entren y salgan solos de la web. Sin los secretos, se publica igual con lo que haya en cierres.json.
 name: Publicar en GitHub Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *'
 
 permissions:
   contents: read
+  actions: write   # para el paso que mantiene viva la publicación diaria (abajo)
   pages: write
   id-token: write
 
@@ -26,7 +32,22 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Días cerrados de la ficha de Google
+        run: node scripts/cierres-google.mjs
+        env:
+          GBP_CLIENT_ID: ${{ secrets.GBP_CLIENT_ID }}
+          GBP_CLIENT_SECRET: ${{ secrets.GBP_CLIENT_SECRET }}
+          GBP_REFRESH_TOKEN: ${{ secrets.GBP_REFRESH_TOKEN }}
+          GBP_LOCATION: ${{ vars.GBP_LOCATION }}
       - run: npm run build
+      # GitHub apaga las tareas programadas de un repositorio que pasa 60 días sin cambios; volver a activarla cada día
+      # lo evita. Si falla, no importa: la web ya está construida.
+      - name: Mantener activa la publicación diaria
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        run: gh api -X PUT repos/${{ github.repository }}/actions/workflows/publicar.yml/enable
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

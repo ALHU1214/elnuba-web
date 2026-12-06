@@ -4,6 +4,7 @@
 // melocotón; dentro de un bloque marino (tono="oscuro"), en blanco suave con la etiqueta en amarillo.
 // Sale en Contacto (debajo del teléfono y en "Dónde estamos") y en la tienda de Nosotros. Los datos, en negocio.ts.
 import { filasHorario } from '../data/negocio';
+import AvisoCierres from './AvisoCierres.astro';
 
 interface Props { tono?: 'claro' | 'oscuro'; class?: string }
 const { tono = 'claro', class: clase = '' } = Astro.props;
@@ -16,4 +17,5 @@ const { tono = 'claro', class: clase = '' } = Astro.props;
   <dl class="horario-filas">
     {filasHorario.map((f) => <><dt>{f.dias}</dt><dd>{f.horas}</dd></>)}
   </dl>
+  <AvisoCierres />
 </div>

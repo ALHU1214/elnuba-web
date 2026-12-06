@@ -6,6 +6,7 @@
 // duda y sea fácil de encontrar"). Abajo, a lo ancho, lo que ofrece la tienda con su icono, separado por rayas.
 // Los datos salen de negocio.ts (filasHorario y tiendas). CSS: .tienda… en global.css.
 import { tiendas, filasHorario } from '../data/negocio';
+import AvisoCierres from './AvisoCierres.astro';
 
 const [t] = tiendas;
 // Iconos de línea sueltos (sin círculo), en el orden de t.extras: entrada accesible, pago con tarjeta, recogida
@@ -41,6 +42,7 @@ const iconos = [
           </div>
         ))}
       </dl>
+      <AvisoCierres />
     </div>
   </div>
   {t.extras.length > 0 && (

@@ -14,6 +14,8 @@ const { antetitulo, titulo, entradilla, miga, botones = true, foto, fotoAlt = ''
 const lateral = Astro.slots.has('lateral'); // algo a la derecha en lugar de foto (p. ej. la tarjeta de los años)
 // 16-nov-2026: algo dentro del mismo bloque marino, a la derecha del título (abajo en el móvil). Contacto: teléfono y correo
 const dentro = Astro.slots.has('dentro');
+// 6-dic-2026: algo más dentro del bloque marino, entre la entradilla y los botones (Empresas: la caja del pedido y el +35)
+const extra = Astro.slots.has('extra');
 const conLado = Boolean(foto || lateral);
 // 15-nov-2026: en el móvil, los títulos largos (Empresas: 6 líneas) van algo más pequeños para que la cabecera quepa en la pantalla
 const tituloLargo = titulo.length > 65;
@@ -41,6 +43,7 @@ const migaJsonld = {
         <p class="antetitulo mt-5 text-xs sm:mt-7 font-bold tracking-[.2em] uppercase">{antetitulo}</p>
         <h1 class:list={['mt-4 max-w-3xl leading-[1.04] sm:mt-5 sm:text-5xl lg:text-[3.3rem]', tituloLargo ? 'text-[clamp(1.8rem,8.4vw,2.05rem)]' : 'text-[clamp(2.1rem,9.6vw,2.4rem)]']}>{titulo}</h1>
         <p class="mt-5 max-w-2xl text-lg leading-relaxed text-tinta/75">{fecha ? <time datetime={fecha}>{entradilla}</time> : entradilla}</p>
+        {extra && <div class="encabezado-extra mt-6"><slot name="extra" /></div>}
         {botones && (
           <>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{/* wrap: a 1024-1279 px no caben los dos (13-nov) */}

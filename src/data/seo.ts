@@ -3,6 +3,7 @@
 // y la ficha de la empresa entera en todas las páginas. Solo datos reales que también se ven en la web.
 // Lo que falta (horario, condiciones) se añade solo cuando se rellene en negocio.ts.
 import { negocio, tiendas, islas, horarioTramos, horarioLd } from './negocio';
+import { diasEspecialesLd } from './cierres';
 import { familiasPara } from './catalogo';
 
 // Páginas que se ofrecen a Google y a las IA (sitemap.xml y llms.txt). Las legales y la 404 no: llevan noindex.
@@ -65,7 +66,7 @@ export function grafo(o: { inicio: string; canonica?: string; titulo: string; de
       availableLanguage: 'es',
     },
     // Horario de Los Majuelos (16-nov-2026); sale también en el pie y en Contacto
-    openingHoursSpecification: horarioLd(horarioTramos),
+    openingHoursSpecification: [...horarioLd(horarioTramos), ...diasEspecialesLd], // 6-dic-2026: más los días especiales de la ficha (cierres.ts)
     paymentAccepted: 'Tarjeta de crédito, tarjeta de débito, pago con el móvil',
     amenityFeature: [
       { '@type': 'LocationFeatureSpecification', name: 'Entrada accesible para personas con movilidad reducida', value: true },

@@ -17,6 +17,7 @@
 import { ruta } from '../lib/ruta';
 import Base from '../layouts/Base.astro';
 import Encabezado from '../components/Encabezado.astro';
+import Estanteria from '../components/Estanteria.astro';
 import LlamadaFinal from '../components/LlamadaFinal.astro';
 import Tiendas from '../components/Tiendas.astro';
 import MapaCanarias from '../components/MapaCanarias.astro';
@@ -61,18 +62,19 @@ const flecha = 'M5 12h14 M13 6l6 6-6 6';
   tipo="AboutPage">
 
   <Encabezado
-    foto="/img/libros.webp"
-    fotoAlt="Libros apilados"
     miga="Nosotros"
     antetitulo="Quiénes somos"
     titulo={anios ? `Más de ${anios} años distribuyendo papelería en Canarias` : 'Distribuidores de papelería en Canarias'}
     entradilla="Papelería, material escolar y material de oficina para colegios, empresas y organismos públicos, desde Los Majuelos (La Laguna)."
     botones={false}
-    marcas={false} />
+    marcas={false}>
+    {/* 6-dic-2026 (Álvaro): sin foto; en su lugar, la estantería con lo que venden (Estanteria.astro) */}
+    <div slot="lateral" class="h-full"><Estanteria /></div>
+  </Encabezado>
   {/* 16-nov-2026 (Álvaro): sin la franja de marcas; las marcas ya salen nombradas en el texto de abajo */}
 
   {/* 1. QUIÉNES SOMOS: el +35 que se escribe solo */}
-  <section class="mx-auto max-w-7xl px-4 py-16 md:px-6 md:py-28">
+  <section class="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-28">
     <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-16">
       {anios && (
         <div class="lg:col-span-5" aria-hidden="true">
@@ -92,7 +94,7 @@ const flecha = 'M5 12h14 M13 6l6 6-6 6';
   </section>
 
   {/* 2. PARA QUIÉN TRABAJAMOS: índice de revista */}
-  <section class="mx-auto max-w-7xl px-4 pb-16 md:px-6 md:pb-28">
+  <section class="mx-auto max-w-7xl px-4 pb-10 md:px-6 md:pb-28">
     <p class="antetitulo text-xs font-bold tracking-[.2em] text-naranja-oscuro uppercase">Para quién trabajamos</p>
     <h2 class="mt-3 max-w-3xl text-4xl md:text-5xl">Material escolar y de oficina para cada cliente</h2>
     <ol class="indice mt-10 md:mt-14" data-revelar-hijos>
@@ -114,7 +116,7 @@ const flecha = 'M5 12h14 M13 6l6 6-6 6';
 
   {/* 3. QUÉ VENDEMOS. 18-nov-2026 (Álvaro: "no me gusta"): fuera las cintas de palabras gigantes que se movían al
       bajar ("Bolígrafos · Tóner · Cartuchos…"); queda el título y el texto */}
-  <section class="pb-16 md:pb-28">
+  <section class="pb-10 md:pb-28">
     <div class="mx-auto grid max-w-7xl gap-6 px-4 md:px-6 lg:grid-cols-12 lg:gap-16">
       <h2 class="text-3xl md:text-4xl lg:col-span-5">Papelería, material escolar y de oficina</h2>
       <div class="lg:col-span-7">
@@ -128,7 +130,7 @@ const flecha = 'M5 12h14 M13 6l6 6-6 6';
   </section>
 
   {/* 4. REPARTO: el mapa grande; cada isla enseña su nombre al llegarle la ruta */}
-  <section class="mx-auto max-w-7xl px-4 pb-16 md:px-6 md:pb-24">
+  <section class="mx-auto max-w-7xl px-4 pb-10 md:px-6 md:pb-24">
     <div class="zona-oscura mapa-oscuro reparto-grande overflow-hidden rounded-[2rem] p-7 sm:p-10 lg:p-14" data-al-ver="0.55">
       <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
         <div class="lg:col-span-5">

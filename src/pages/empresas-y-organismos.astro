@@ -1,5 +1,4 @@
 ---
-import Icono from '../components/Icono.astro';
 import Base from '../layouts/Base.astro';
 import Encabezado from '../components/Encabezado.astro';
 import Familias from '../components/Familias.astro';
@@ -53,70 +52,56 @@ const preguntas = [
   servicio={servicios.empresas}
   correo="empresa">
 
-  {/* 24-nov-2026 (Álvaro): no le gustaron los clips ni dos tandas de fotos de banco. Imagen generada con ChatGPT a
-      petición suya ("que sea bastante visual y acorde con nuestra página"): oficina luminosa con material en marino y
-      naranja. Original en proyecto/imagenes-generadas. Se cambiará por una foto real cuando Álvaro haga las de ELNUBA */}
+  {/* 6-dic-2026 (Álvaro: "unifica la primera sección y la de Por qué ELNUBA, quitando la imagen"): la cabecera y el
+      bloque "Un proveedor para toda tu oficina" son ahora un solo bloque marino, sin foto. Dentro, la frase del proveedor
+      va en la entradilla y, debajo, la caja del pedido (CajaPedido.astro, se llena al verse) y el +35. A la derecha, lo
+      que quedaba del mosaico del "Por qué": el mapa del reparto (en blanco, como en el inicio), la entrega y el trato
+      directo. Antes: foto de oficina generada con ChatGPT (empresas-oficina.webp, a la Papelera) y la sección "Por qué"
+      aparte (mosaico del 16-nov-2026). */}
   <Encabezado
-    foto="/img/empresas-oficina.webp"
-    fotoAlt="Mesa de oficina con archivadores, folios, tóner, grapadora y bolígrafos"
     correo="empresa"
     miga="Empresas y organismos"
     antetitulo="Empresas, despachos y organismos públicos"
     titulo="Material de oficina para empresas y organismos públicos"
-    entradilla="Papel, archivo, tóner y cartuchos para oficinas de todas las islas Canarias. Te lo llevamos a la oficina." />
-
-  {/* POR QUÉ: mosaico (16-nov-2026, tarde) */}
-  <section class="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-20">
-    <div class="grid gap-3 md:gap-4 lg:grid-cols-12">
-      <div class="bloque flex flex-col p-7 sm:p-10 lg:col-span-7 lg:p-12" data-al-ver="0.45">
-        <p class="antetitulo self-start text-xs font-bold tracking-[.2em] text-naranja-oscuro uppercase">Por qué ELNUBA</p>
-        <h2 class="mt-5 max-w-xl text-4xl leading-[1.02] tracking-[-.04em] sm:text-[clamp(2.3rem,4.4vw,3.7rem)]">Un proveedor para toda tu oficina</h2>
-        <p class="mt-5 max-w-lg text-lg leading-relaxed text-gris">Papel, tóner y cartuchos, archivo y escritura: lo pides todo en un solo pedido y te llega todo junto.</p>
-        <CajaPedido class="porque-caja" />
-        <div class="flex flex-wrap items-end justify-between gap-6 border-t border-linea pt-7">
-          {negocio.anios && (
-            <p class="flex items-end gap-3">
-              <span class="text-6xl leading-[.8] font-extrabold tracking-[-.05em] text-naranja-vivo md:text-7xl"><span class="sr-only">Más de {negocio.anios}</span><span aria-hidden="true" class="mas">+</span><span aria-hidden="true" data-contar={negocio.anios} class="tabular-nums">{negocio.anios}</span></span>
-              <span class="leading-tight font-bold">años en<br />el sector</span>
-            </p>
-          )}
-          <a href={correos.empresa} class="btn-primario">
-            <Icono nombre="correo" />
-            Pedir presupuesto
-          </a>
-        </div>
+    entradilla="Un proveedor para toda tu oficina: papel, archivo, tóner y cartuchos en un solo pedido, y te lo llevamos todo junto. Para oficinas de todas las islas Canarias.">
+    <div slot="extra" class="flex flex-wrap items-end gap-x-8 gap-y-5" data-al-ver="0.45">
+      <CajaPedido class="w-44 shrink-0 sm:w-52" />
+      {negocio.anios && (
+        <p class="flex items-end gap-3 pb-2">
+          <span class="text-6xl leading-[.8] font-extrabold tracking-[-.05em] text-naranja md:text-7xl"><span class="sr-only">Más de {negocio.anios}</span><span aria-hidden="true" class="mas">+</span><span aria-hidden="true" data-contar={negocio.anios} class="tabular-nums">{negocio.anios}</span></span>
+          <span class="leading-tight font-bold">años en<br />el sector</span>
+        </p>
+      )}
+    </div>
+    <div slot="lateral" class="grid h-full gap-3 md:gap-4">
+      <div class="bloque reparto flex flex-col justify-between gap-6 p-7 sm:p-8">
+        <p class="text-xs font-bold tracking-[.2em] text-naranja-oscuro uppercase">Toda Canarias</p>
+        <MapaCanarias class="mx-auto max-w-[15rem] sm:max-w-sm" />
+        <p>
+          <span class="block text-2xl leading-tight font-bold">Reparto a todas las islas</span>
+          <span class="mt-1 block text-sm text-gris">Desde Los Majuelos (La&nbsp;Laguna)</span>
+        </p>
       </div>
-
-      <div class="grid gap-3 md:gap-4 lg:col-span-5">
-        <div class="zona-oscura mapa-oscuro flex flex-col justify-between gap-6 rounded-[2rem] p-7 sm:p-8" data-al-ver>
-          <p class="text-xs font-bold tracking-[.2em] uppercase">Toda Canarias</p>
-          <MapaCanarias class="mx-auto max-w-[15rem] sm:max-w-sm" />
-          <p>
-            <span class="block text-2xl leading-tight font-bold">Reparto a todas las islas</span>
-            <span class="mt-1 block text-sm text-tinta/70">Desde Los Majuelos (La&nbsp;Laguna)</span>
-          </p>
+      {/* 24-nov-2026 (móvil, "compáctalo"): Entrega y Trato directo, uno al lado del otro también en el móvil */}
+      <div class="grid grid-cols-2 gap-3 md:gap-4">
+        <div class="flex flex-col justify-between gap-6 rounded-[2rem] bg-naranja p-5 text-[#13203a] sm:gap-8 sm:p-7">
+          <p class="text-xs font-bold tracking-[.2em] uppercase">Entrega</p>
+          <p><span class="block text-xl leading-tight font-bold sm:text-2xl">En tu oficina</span><span class="mt-1 block text-sm">O recogida en Los Majuelos</span></p>
         </div>
-        {/* 24-nov-2026 (móvil, "compáctalo"): Entrega y Trato directo, uno al lado del otro también en el móvil */}
-        <div class="grid grid-cols-2 gap-3 md:gap-4">
-          <div class="flex flex-col justify-between gap-6 rounded-[2rem] bg-naranja p-5 text-[#13203a] sm:gap-8 sm:p-7">
-            <p class="text-xs font-bold tracking-[.2em] uppercase">Entrega</p>
-            <p><span class="block text-xl leading-tight font-bold sm:text-2xl">En tu oficina</span><span class="mt-1 block text-sm">O recogida en Los Majuelos</span></p>
-          </div>
-          <div class="bloque flex flex-col justify-between gap-6 p-5 sm:gap-8 sm:p-7">
-            <p class="text-xs font-bold tracking-[.2em] text-naranja-oscuro uppercase">Trato directo</p>
-            <p><span class="block leading-snug font-bold">Te atiende quien conoce tu pedido</span><a href={telHref} class="toque mt-2 inline-block font-bold text-naranja-oscuro tabular-nums hover:underline">{negocio.telefono}</a></p>
-          </div>
+        <div class="bloque flex flex-col justify-between gap-6 p-5 sm:gap-8 sm:p-7">
+          <p class="text-xs font-bold tracking-[.2em] text-naranja-oscuro uppercase">Trato directo</p>
+          <p><span class="block leading-snug font-bold">Te atiende quien conoce tu pedido</span><a href={telHref} class="toque mt-2 inline-block font-bold text-naranja-oscuro tabular-nums hover:underline">{negocio.telefono}</a></p>
         </div>
       </div>
     </div>
-  </section>
+  </Encabezado>
 
   {/* TRABAJAMOS CON (18-nov-2026). Álvaro eligió "filas como en Nosotros": el mismo índice de revista (.indice), con el
       número, el nombre grande, su frase y "Pedir presupuesto" (correo de empresa), y debajo lo que se les suministra
       separado por puntos naranjas, como el directorio de material. Al pasar el ratón la fila se aclara, igual que en
       Nosotros. Antes: dos carpetas naranja y marino (17-nov) y un recuadro blanco partido en dos (18-nov, mañana); no
       gustaron. Los id se mantienen (el inicio enlaza a #organismos). CSS: .indice… y .indice-lista en global.css */}
-  <section class="mx-auto max-w-7xl px-4 pb-10 md:px-6 md:pb-20">
+  <section class="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-20">{/* 6-dic-2026: lleva margen arriba (ya no tiene encima la sección "Por qué") */}
     <p class="antetitulo text-xs font-bold tracking-[.2em] text-naranja-oscuro uppercase">Trabajamos con</p>
     <h2 class="mt-3 max-w-3xl text-4xl md:text-5xl">Empresas, despachos y administración pública</h2>
     <ol class="indice mt-8 md:mt-12">

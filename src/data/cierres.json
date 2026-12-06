@@ -1,0 +1,13 @@
+{
+  "origen": "a mano, 6-dic-2026: el horario de festivos puesto en la ficha de Google (mensaje de Elena y Álvaro)",
+  "consultado": null,
+  "dias": [
+    { "fecha": "2026-12-07", "horas": null },
+    { "fecha": "2026-12-08", "horas": null },
+    { "fecha": "2026-12-24", "horas": "9:00 – 14:00" },
+    { "fecha": "2026-12-25", "horas": null },
+    { "fecha": "2026-12-31", "horas": "9:00 – 14:00" },
+    { "fecha": "2027-01-01", "horas": null },
+    { "fecha": "2027-01-06", "horas": null }
+  ]
+}
