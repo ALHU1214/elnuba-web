@@ -7,7 +7,7 @@ import BarraContacto from '../components/BarraContacto.astro';
 import Efectos from '../components/Efectos.astro';
 import ElegirCorreo from '../components/ElegirCorreo.astro';
 import Consentimiento from '../components/Consentimiento.astro';
-import { negocio, PUBLICADA, hayAnalitica, type TipoCorreo } from '../data/negocio';
+import { negocio, PUBLICADA, hayAnalitica, contador, hayContador, type TipoCorreo } from '../data/negocio';
 import { grafo, type Servicio } from '../data/seo';
 // La tipografía se pide lo primero (9-nov-2026): si llegan tarde, el texto se recoloca y la página "salta" en el móvil
 import fuenteTexto from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
@@ -72,6 +72,8 @@ const robots = !PUBLICADA ? 'noindex, nofollow' : indexar ? null : 'noindex, fol
     <BarraContacto correo={correo} />
     {/* 17-nov-2026: aviso de cookies, solo si hay analítica puesta en negocio.ts (si no, no hay cookies que avisar) */}
     {hayAnalitica && <Consentimiento />}
+    {/* 6-dic-2026: contador de visitas sin cookies (Cloudflare Web Analytics, solo el script; no pasa por su proxy). No guarda nada en el dispositivo, por eso no depende del aviso de cookies. Ver `contador` en negocio.ts */}
+    {hayContador && <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: contador.cloudflare })}></script>}
     <Efectos />
     <ElegirCorreo />
   </body>

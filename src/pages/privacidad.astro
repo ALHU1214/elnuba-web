@@ -1,12 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Encabezado from '../components/Encabezado.astro';
-import { negocio, mailSimple, analitica, hayAnalitica } from '../data/negocio';
+import { negocio, mailSimple, analitica, hayAnalitica, contador, hayContador } from '../data/negocio';
 
 const d = negocio.direccion;
 // 17-nov-2026: si hay analítica (negocio.ts), la política explica Google Analytics y Clarity y su fecha pasa a ser la de
 // `analitica.desde`. Sin analítica, el texto es el de siempre (16-nov-2026): no hay cookies salvo el mapa al pulsar.
-const fecha = (hayAnalitica && analitica.desde) || '2026-11-16';
+// 6-dic-2026: si además hay contador de visitas sin cookies (`contador` en negocio.ts), la fecha es la de `contador.desde`.
+const fecha = (hayContador && contador.desde) || (hayAnalitica && analitica.desde) || '2026-11-16';
 const fechaTexto = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(fecha));
 const ga = analitica.googleAnalytics;
 const cl = analitica.clarity;
@@ -46,11 +47,14 @@ const cookies = [
     <p>Esta web no tiene formularios ni registro de usuarios. Solo tratamos los datos que nos facilitas tú cuando nos llamas o nos escribes un correo: tu nombre, el de tu centro o empresa, tus datos de contacto y lo que nos cuentes en el mensaje.</p>
     {hayAnalitica && <p>Si aceptas las cookies de análisis, {herramientas} recogen además datos de tu visita: las páginas que ves, el tipo de dispositivo y navegador, tu ubicación aproximada (ciudad o región){cl && ' y, con Clarity, cómo te mueves por la página: clics, desplazamientos y grabaciones de la navegación, sin lo que escribas'}. No sabemos quién eres con estos datos.</p>}
 
+    {hayContador && <p>Además, contamos las visitas con Cloudflare Web Analytics, que no usa cookies ni guarda nada en tu dispositivo y no te identifica. Registra datos agregados: qué páginas se ven, el tipo de dispositivo y de navegador, el país y la web desde la que llegas. Para ello tu navegador se conecta con Cloudflare, que recibe tu dirección IP; según Cloudflare, la descarta de inmediato y no la guarda.</p>}
+
     <h2>3. Para qué los usamos y con qué base legal</h2>
     <ul>
       <li>Para responder a tus consultas y prepararte presupuestos. Base legal: la aplicación de medidas precontractuales a petición tuya (art. 6.1.b del RGPD).</li>
       <li>Para gestionar los pedidos, las entregas y la facturación si llegas a ser cliente. Base legal: la ejecución del contrato y el cumplimiento de obligaciones legales (art. 6.1.b y 6.1.c del RGPD).</li>
       {hayAnalitica && <li>Para saber cómo se usa la web y mejorarla, con {herramientas}, solo si aceptas las cookies de análisis. Base legal: tu consentimiento (art. 6.1.a del RGPD), que puedes retirar cuando quieras desde «Configurar cookies», al pie de cada página.</li>}
+      {hayContador && <li>Para contar cuántas personas visitan la web y qué páginas se ven más, con Cloudflare Web Analytics. Base legal: nuestro interés legítimo en saber si la web funciona (art. 6.1.f del RGPD); el impacto en ti es mínimo porque no se guarda nada en tu dispositivo ni se te identifica. Puedes oponerte escribiéndonos o bloqueando el script en tu navegador.</li>}
     </ul>
     <p>No usamos tus datos para enviarte publicidad sin tu consentimiento ni tomamos decisiones automatizadas con ellos.</p>
 
@@ -62,6 +66,7 @@ const cookies = [
     <p>No cedemos tus datos a terceros, salvo obligación legal (por ejemplo, a la Agencia Tributaria) o cuando hace falta para entregarte un pedido (la agencia de transporte que lo lleva a otra isla).</p>
     <p>La web está alojada en GitHub Pages (GitHub, Inc.), que, como cualquier servidor, registra datos técnicos de las visitas, como la dirección IP, por motivos de seguridad. GitHub está adherido al Marco de Privacidad de Datos UE-EE. UU.</p>
     {hayAnalitica && <p>Si aceptas las cookies de análisis, los datos de tu visita los trata {[ga && 'Google (Google Ireland Limited)', cl && 'Microsoft (Microsoft Ireland Operations Limited)'].filter(Boolean).join(' y ')} por cuenta nuestra. Pueden llegar a {[ga && 'Google LLC', cl && 'Microsoft Corporation'].filter(Boolean).join(' y ')}, en Estados Unidos, {ga && cl ? 'empresas adheridas' : 'empresa adherida'} al Marco de Privacidad de Datos UE-EE. UU.</p>}
+    {hayContador && <p>Para contar las visitas, la web carga un script de Cloudflare (Cloudflare, Inc.), que recibe datos técnicos de tu navegador, como la dirección IP, y los trata por cuenta nuestra. Cloudflare está adherida al Marco de Privacidad de Datos UE-EE. UU. Que usemos este script no significa que la web pase por los servidores de Cloudflare: sigue alojada en GitHub Pages.</p>}
     <p>En la página de Contacto puedes ver dónde estamos en un mapa de Google Maps. El mapa solo se carga si pulsas «Ver en el mapa»; en ese momento tu navegador se conecta con Google, que recibe datos técnicos como tu dirección IP y los trata según su propia <a href="https://policies.google.com/privacy" rel="noopener">política de privacidad</a>. Si no lo pulsas, no se envía nada a Google.</p>
 
     <h2 id="cookies">6. Cookies</h2>
@@ -78,11 +83,12 @@ const cookies = [
           </table>
         </div>
         <p>Tu elección se guarda en tu propio navegador (no es una cookie) durante 12 meses; después te lo volvemos a preguntar. Las fuentes tipográficas se sirven desde la propia web, sin conexiones a terceros.</p>
+        {hayContador && <p>El contador de visitas de Cloudflare no instala cookies ni guarda nada en tu dispositivo, por eso no te pide permiso: funciona tanto si aceptas como si rechazas las cookies de análisis.</p>}
         <p>Además, si en la página de Contacto pulsas «Ver en el mapa», Google Maps puede instalar sus propias cookies en tu navegador. Antes de pulsar se te avisa, y si no lo haces, no se carga nada de Google. También puedes borrar las cookies cuando quieras desde la configuración de tu navegador.</p>
       </>
     ) : (
       <>
-        <p>Esta web no utiliza cookies propias ni herramientas de analítica o publicidad. Las fuentes tipográficas se sirven desde la propia web, sin conexiones a terceros.</p>
+        <p>{hayContador ? 'Esta web no utiliza cookies ni herramientas de publicidad. Para contar las visitas usa Cloudflare Web Analytics, que no instala cookies ni guarda nada en tu dispositivo (se explica más arriba).' : 'Esta web no utiliza cookies propias ni herramientas de analítica o publicidad.'} Las fuentes tipográficas se sirven desde la propia web, sin conexiones a terceros.</p>
         <p>La única excepción es el mapa de la página de Contacto: si pulsas «Ver en el mapa», Google Maps puede instalar sus propias cookies en tu navegador. Antes de pulsar se te avisa, y si no lo haces, no se carga nada de Google. Puedes borrar esas cookies cuando quieras desde la configuración de tu navegador.</p>
       </>
     )}

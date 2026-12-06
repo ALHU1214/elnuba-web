@@ -121,3 +121,15 @@ export const analitica = {
   desde: '2026-11-17' as string | null,           // AAAA-MM-DD: el día en que se activan (fecha de los textos legales)
 };
 export const hayAnalitica = Boolean(analitica.googleAnalytics || analitica.clarity);
+
+// Contador de visitas sin cookies (6-dic-2026, Álvaro: «si es todo legal, hazlo»). Cloudflare Web Analytics, solo el script:
+// la web NO pasa por el proxy de Cloudflare (sigue en GitHub Pages, por lo de LaLiga). No guarda nada en el dispositivo del
+// visitante (ni cookies ni localStorage), así que no necesita el aviso de cookies (art. 22.2 LSSI); sí se nombra en la política
+// de privacidad (interés legítimo, art. 6.1.f RGPD). Si bloquean la IP de Cloudflare en un partido, solo falla el contador: el
+// script va aparte y no frena la página. El código sale de dash.cloudflare.com > Web Analytics > elnuba.es (cuenta de Álvaro).
+// Para quitarlo: poner `cloudflare` a null (la política vuelve sola al texto anterior y su fecha, a la de antes).
+export const contador = {
+  cloudflare: 'fb299d4713fd4cd8ae52ecf605bd0d64' as string | null,
+  desde: '2026-12-06' as string | null, // fecha de la política de privacidad mientras esté activo
+};
+export const hayContador = Boolean(contador.cloudflare);
