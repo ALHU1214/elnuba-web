@@ -1,35 +1,78 @@
 ---
 // Elegir con qué correo escribir (24-nov-2026, Álvaro: "que se abra el correo que más usas, Gmail, Outlook u otro").
-// Una web no puede saber qué correo usa cada persona. Un enlace mailto: abre el programa de correo que tenga el
-// dispositivo: en el móvil es su app de correo y funciona bien, así que ahí no se toca nada. En el ordenador, quien usa
-// Gmail u Outlook en el navegador se queda sin nada (o le sale un programa que no usa). Por eso, en el ordenador, al
-// pulsar cualquier enlace de correo sale este menú: Gmail, Outlook, Yahoo, el programa del ordenador o copiar la
-// dirección. Se abre ya con el asunto y el texto de la plantilla. Lo elegido se recuerda en ese navegador y la próxima
-// vez sale primero. Sin JavaScript, el enlace mailto: funciona como siempre.
+// Una web no puede saber qué correo usa cada persona: un enlace mailto: abre el programa de correo que tenga el
+// dispositivo (en el iPhone, Mail, aunque escribas siempre desde Gmail). Por eso, al pulsar cualquier enlace de correo
+// sale este menú y cada uno elige. Se abre ya con el asunto y el texto de la plantilla, y lo elegido se recuerda en ese
+// navegador para salir primero la próxima vez. Sin JavaScript, el enlace mailto: funciona como siempre.
+// - Ordenador: Gmail, Outlook y Yahoo en el navegador, el programa de correo del ordenador o copiar la dirección.
+// - iPhone y iPad (7-dic-2026, Álvaro: "se abre el Mail de iPhone, quiero que dé opción a abrir Gmail, Outlook, los
+//   más usados"): las apps de Gmail, Outlook y Yahoo Mail, Mail del iPhone o copiar. Si la app no está instalada, el
+//   iPhone avisa de que no puede abrirla y el menú se queda abierto con una nota para elegir otra o copiar.
+// - Android: las mismas apps; si no está instalada, Chrome abre esa misma cuenta de correo en el navegador.
+//   «Otra app de correo» es el mailto: de siempre (Android deja elegir la app).
 ---
 <div id="elegir-correo" class="elegir-correo" role="dialog" aria-modal="false" aria-labelledby="elegir-correo-titulo" hidden>
   <p id="elegir-correo-titulo" class="elegir-correo-titulo">¿Con qué correo quieres escribirnos?</p>
   <ul class="elegir-correo-lista"></ul>
+  <p class="elegir-correo-pista" aria-live="polite" hidden></p>
   <span class="sr-only" aria-live="polite"></span>
 </div>
 
 <script>
   const panel = document.getElementById('elegir-correo') as HTMLDivElement | null;
   const lista = panel?.querySelector('ul') as HTMLUListElement | null;
-  const aviso = panel?.querySelector('[aria-live]') as HTMLElement | null;
-  // Ordenador = ratón o panel táctil. En móviles y tabletas el mailto: abre su app de correo y no hace falta el menú.
-  const esOrdenador = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const pista = panel?.querySelector('.elegir-correo-pista') as HTMLParagraphElement | null;
+  const aviso = panel?.querySelector('span[aria-live]') as HTMLElement | null;
   const CLAVE = 'elnuba-correo';
   let origen: HTMLElement | null = null;
 
-  type Opcion = { id: string; nombre: string; url: (a: string, s: string, b: string) => string };
+  // Qué aparato es. El iPad moderno se presenta como un Mac, pero tiene pantalla táctil.
+  const ua = navigator.userAgent;
+  const esIPad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const esIOS = esIPad || /iPhone|iPod/.test(ua);
+  const esAndroid = /Android/i.test(ua);
+
   const e = encodeURIComponent;
-  const opciones: Opcion[] = [
-    { id: 'gmail', nombre: 'Gmail', url: (a, s, b) => `https://mail.google.com/mail/?view=cm&fs=1&to=${e(a)}&su=${e(s)}&body=${e(b)}` },
-    { id: 'outlook', nombre: 'Outlook', url: (a, s, b) => `https://outlook.office.com/mail/deeplink/compose?to=${e(a)}&subject=${e(s)}&body=${e(b)}` },
-    { id: 'yahoo', nombre: 'Yahoo Mail', url: (a, s, b) => `https://compose.mail.yahoo.com/?to=${e(a)}&subject=${e(s)}&body=${e(b)}` },
-    { id: 'programa', nombre: 'Programa de correo del ordenador', url: () => '' },
-  ];
+  // Versión de navegador de cada correo (la del ordenador, y la de reserva en Android si no tiene la app)
+  const web: Record<string, (a: string, s: string, b: string) => string> = {
+    gmail: (a, s, b) => `https://mail.google.com/mail/?view=cm&fs=1&to=${e(a)}&su=${e(s)}&body=${e(b)}`,
+    outlook: (a, s, b) => `https://outlook.office.com/mail/deeplink/compose?to=${e(a)}&subject=${e(s)}&body=${e(b)}`,
+    yahoo: (a, s, b) => `https://compose.mail.yahoo.com/?to=${e(a)}&subject=${e(s)}&body=${e(b)}`,
+  };
+  // Apps del iPhone (sus direcciones propias para abrir un correo nuevo)
+  const appIOS: Record<string, (a: string, s: string, b: string) => string> = {
+    gmail: (a, s, b) => `googlegmail://co?to=${e(a)}&subject=${e(s)}&body=${e(b)}`,
+    outlook: (a, s, b) => `ms-outlook://compose?to=${e(a)}&subject=${e(s)}&body=${e(b)}`,
+    yahoo: (a, s, b) => `ymail://mail/compose?to=${e(a)}&subject=${e(s)}&body=${e(b)}`,
+  };
+  // Apps de Android: el mismo mailto:, pero dirigido a esa app; si no la tiene, la versión de navegador
+  const paqueteAndroid: Record<string, string> = {
+    gmail: 'com.google.android.gm',
+    outlook: 'com.microsoft.office.outlook',
+    yahoo: 'com.yahoo.mobile.client.android.mail',
+  };
+
+  type Opcion = { id: string; nombre: string };
+  const opciones: Opcion[] = esIOS
+    ? [
+        { id: 'gmail', nombre: 'Gmail' },
+        { id: 'outlook', nombre: 'Outlook' },
+        { id: 'programa', nombre: esIPad ? 'Mail del iPad' : 'Mail del iPhone' },
+        { id: 'yahoo', nombre: 'Yahoo Mail' },
+      ]
+    : esAndroid
+      ? [
+          { id: 'gmail', nombre: 'Gmail' },
+          { id: 'outlook', nombre: 'Outlook' },
+          { id: 'yahoo', nombre: 'Yahoo Mail' },
+          { id: 'programa', nombre: 'Otra app de correo' },
+        ]
+      : [
+          { id: 'gmail', nombre: 'Gmail' },
+          { id: 'outlook', nombre: 'Outlook' },
+          { id: 'yahoo', nombre: 'Yahoo Mail' },
+          { id: 'programa', nombre: 'Programa de correo del ordenador' },
+        ];
 
   const leer = () => { try { return localStorage.getItem(CLAVE); } catch { return null; } };
   const guardar = (id: string) => { try { localStorage.setItem(CLAVE, id); } catch { /* navegación privada */ } };
@@ -37,8 +80,20 @@
   function cerrar(devolverFoco = true) {
     if (!panel || panel.hidden) return;
     panel.hidden = true;
+    if (pista) pista.hidden = true;
     if (devolverFoco) origen?.focus();
     origen = null;
+  }
+
+  function colocar(enlace: HTMLElement) {
+    if (!panel) return;
+    // Debajo del enlace pulsado (o encima, si no cabe), sin salirse de la pantalla
+    const r = enlace.getBoundingClientRect();
+    const ancho = panel.offsetWidth, alto = panel.offsetHeight, m = 12;
+    const izq = Math.min(Math.max(m, r.left), innerWidth - ancho - m);
+    const arriba = r.bottom + 8 + alto > innerHeight - m ? Math.max(m, r.top - 8 - alto) : r.bottom + 8;
+    panel.style.left = `${izq}px`;
+    panel.style.top = `${arriba}px`;
   }
 
   function abrir(enlace: HTMLAnchorElement) {
@@ -49,6 +104,7 @@
     const cuerpo = mailto.searchParams.get('body') || '';
     const ultimo = leer();
     const orden = [...opciones].sort((x, y) => Number(y.id === ultimo) - Number(x.id === ultimo));
+    if (pista) pista.hidden = true;
 
     lista.replaceChildren();
     for (const o of orden) {
@@ -59,12 +115,29 @@
       if (o.id === ultimo) a.insertAdjacentHTML('beforeend', ' <span class="elegir-correo-nota">· el último que usaste</span>');
       if (o.id === 'programa') {
         a.href = enlace.href;
+        a.addEventListener('click', () => { guardar(o.id); cerrar(false); });
+      } else if (esIOS) {
+        a.href = appIOS[o.id](para, asunto, cuerpo.replace(/\r\n/g, '\n'));
+        // El menú se queda abierto: si la app se abre, se cierra solo al salir de la web; si no la tiene, la nota
+        // le dice qué hacer
+        a.addEventListener('click', () => {
+          guardar(o.id);
+          if (pista) {
+            pista.hidden = false;
+            pista.textContent = `Si no tienes la app de ${o.nombre}, no se abrirá: elige otra opción o copia la dirección.`;
+            colocar(enlace);
+          }
+        });
+      } else if (esAndroid) {
+        const reserva = web[o.id](para, asunto, cuerpo);
+        a.href = `intent:${enlace.href.slice('mailto:'.length)}#Intent;scheme=mailto;package=${paqueteAndroid[o.id]};S.browser_fallback_url=${e(reserva)};end`;
+        a.addEventListener('click', () => guardar(o.id));
       } else {
-        a.href = o.url(para, asunto, cuerpo);
+        a.href = web[o.id](para, asunto, cuerpo);
         a.target = '_blank';
         a.rel = 'noopener';
+        a.addEventListener('click', () => { guardar(o.id); cerrar(false); });
       }
-      a.addEventListener('click', () => { guardar(o.id); cerrar(false); });
       li.append(a);
       lista.append(li);
     }
@@ -85,23 +158,17 @@
     li.append(copiar);
     lista.append(li);
 
-    // Debajo del enlace pulsado (o encima, si no cabe), sin salirse de la pantalla
     panel.hidden = false;
-    const r = enlace.getBoundingClientRect();
-    const ancho = panel.offsetWidth, alto = panel.offsetHeight, m = 12;
-    const izq = Math.min(Math.max(m, r.left), innerWidth - ancho - m);
-    const arriba = r.bottom + 8 + alto > innerHeight - m ? Math.max(m, r.top - 8 - alto) : r.bottom + 8;
-    panel.style.left = `${izq}px`;
-    panel.style.top = `${arriba}px`;
+    colocar(enlace);
     origen = enlace;
-    (lista.querySelector('a, button') as HTMLElement | null)?.focus();
+    (lista.querySelector('a, button') as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
   if (panel) {
     document.addEventListener('click', (ev) => {
       const enlace = (ev.target as Element).closest?.('a[href^="mailto:"]') as HTMLAnchorElement | null;
       if (enlace && !panel.contains(enlace)) {
-        if (!esOrdenador() || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+        if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
         ev.preventDefault();
         if (origen === enlace) { cerrar(); return; }
         abrir(enlace);
@@ -110,11 +177,15 @@
       if (!panel.hidden && !panel.contains(ev.target as Node)) cerrar(false);
     });
     document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') cerrar(); });
-    // Se cierra al bajar o subir por la página, pero no por un roce de la rueda o del panel táctil
+    // Se ha abierto la app de correo o la pestaña del correo: al volver, el menú ya no está
+    document.addEventListener('visibilitychange', () => { if (document.hidden) cerrar(false); });
+    // Se cierra al bajar o subir por la página, pero no por un roce de la rueda, del panel táctil o del dedo
     let scrollAlAbrir = 0;
     new MutationObserver(() => { if (!panel.hidden) scrollAlAbrir = scrollY; }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
     addEventListener('scroll', () => { if (Math.abs(scrollY - scrollAlAbrir) > 60) cerrar(false); }, { passive: true });
-    addEventListener('resize', () => cerrar(false));
+    // Solo si cambia el ancho: en el móvil, la barra de direcciones cambia el alto al aparecer y desaparecer
+    let anchoAntes = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== anchoAntes) { anchoAntes = innerWidth; cerrar(false); } });
   }
 </script>
 
@@ -135,4 +206,8 @@
   .elegir-correo-opcion:hover, .elegir-correo-opcion:focus-visible { background: var(--color-melocoton); }
   .elegir-correo-nota { font-weight: 500; font-size: .8rem; color: var(--color-naranja-oscuro); }
   .elegir-correo-copiar { margin-top: .25rem; border-top: 1px solid var(--color-linea); border-radius: 0 0 .75rem .75rem; font-weight: 500; color: var(--color-gris); }
+  .elegir-correo-pista { margin: .25rem .75rem .25rem; font-size: .8rem; line-height: 1.4; color: var(--color-gris); }
+  .elegir-correo-pista[hidden] { display: none; }
+  /* Con el dedo, cada opción mide al menos 44 px de alto */
+  @media (pointer: coarse) { .elegir-correo-opcion { padding-block: .75rem; } }
 </style>

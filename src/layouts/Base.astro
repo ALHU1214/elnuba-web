@@ -76,7 +76,24 @@ const robots = !PUBLICADA ? 'noindex, nofollow' : indexar ? null : 'noindex, fol
     {/* 17-nov-2026: aviso de cookies, solo si hay analítica puesta en negocio.ts (si no, no hay cookies que avisar) */}
     {hayAnalitica && <Consentimiento />}
     {/* 6-dic-2026: contador de visitas sin cookies (Cloudflare Web Analytics, solo el script; no pasa por su proxy). No guarda nada en el dispositivo, por eso no depende del aviso de cookies. Ver `contador` en negocio.ts */}
-    {hayContador && <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: contador.cloudflare })}></script>}
+    {/* 7-dic-2026 (Álvaro: «que este PC no cuente»): abriendo la web una vez con ?no-contar, ese navegador deja de contar
+         para siempre (se apunta en su localStorage); con ?contar vuelve a contar. Para no inflar las visitas con las pruebas. */}
+    {hayContador && <script is:inline define:vars={{ token: contador.cloudflare }}>
+      (function () {
+        try {
+          var p = new URLSearchParams(location.search);
+          if (p.has('no-contar')) localStorage.setItem('elnuba-no-contar', '1');
+          if (p.has('contar')) localStorage.removeItem('elnuba-no-contar');
+          if (p.has('no-contar') || p.has('contar')) history.replaceState(null, '', location.pathname + location.hash);
+          if (localStorage.getItem('elnuba-no-contar')) return;
+        } catch (e) { /* sin localStorage: cuenta como siempre */ }
+        var s = document.createElement('script');
+        s.defer = true;
+        s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+        s.setAttribute('data-cf-beacon', JSON.stringify({ token: token }));
+        document.body.appendChild(s);
+      })();
+    </script>}
     <Efectos />
     <ElegirCorreo />
   </body>

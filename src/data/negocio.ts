@@ -71,7 +71,8 @@ export const telHref = `tel:${negocio.telefonoE164}`;
 // Correos de presupuesto con el asunto y un guion ya escritos (9-nov-2026, CRO): quien escribe solo rellena.
 // Van en la voz del cliente y de "ustedes", como se habla en Canarias.
 // 24-nov-2026 (Álvaro): el asunto acaba en "(desde la web)" para que ELNUBA sepa qué clientes llegan por la web.
-// En el ordenador, al pulsar sale el menú para elegir Gmail, Outlook, Yahoo o el programa de correo (ElegirCorreo.astro).
+// Al pulsar sale el menú para elegir Gmail, Outlook, Yahoo o el correo del aparato (ElegirCorreo.astro): en el
+// ordenador, en el navegador; en el móvil (desde el 7-dic-2026), en sus apps.
 export const marcaWeb = ' (desde la web)';
 const correo = (asunto: string, cuerpo: string) =>
   `mailto:${negocio.email}?subject=${encodeURIComponent(asunto + marcaWeb)}&body=${encodeURIComponent(cuerpo.replace(/\n/g, '\r\n'))}`;
@@ -128,6 +129,8 @@ export const hayAnalitica = Boolean(analitica.googleAnalytics || analitica.clari
 // de privacidad (interés legítimo, art. 6.1.f RGPD). Si bloquean la IP de Cloudflare en un partido, solo falla el contador: el
 // script va aparte y no frena la página. El código sale de dash.cloudflare.com > Web Analytics > elnuba.es (cuenta de Álvaro).
 // Para quitarlo: poner `cloudflare` a null (la política vuelve sola al texto anterior y su fecha, a la de antes).
+// 7-dic-2026: los navegadores de Álvaro no cuentan: abriendo elnuba.es/?no-contar una vez (Base.astro). Al visitante
+// normal no se le guarda nada.
 export const contador = {
   cloudflare: 'fb299d4713fd4cd8ae52ecf605bd0d64' as string | null,
   desde: '2026-12-06' as string | null, // fecha de la política de privacidad mientras esté activo
