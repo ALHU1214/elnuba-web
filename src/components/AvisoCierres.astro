@@ -12,15 +12,17 @@ const { variante = 'lista', class: clase = '' } = Astro.props;
 const dias = (variante === 'barra' ? diasBarra : diasLista).map((d) => ({ fecha: d.fecha, cuando: fechaLarga(d.fecha), que: textoDia(d) }));
 const reloj = 'M12 7v5l3.5 2';
 ---
+{/* 7-dic-2026: la franja es un <aside> con nombre (antes un <div>): quedaba fuera de toda zona de la página y axe lo
+     marcaba («region»). Se ve exactamente igual */}
 {dias.length > 0 && (variante === 'barra' ? (
-  <div class="mx-auto mt-2.5 max-w-7xl px-4 md:mt-3 md:px-6" data-aviso-dias>
+  <aside aria-label="Horario especial" class="mx-auto mt-2.5 max-w-7xl px-4 md:mt-3 md:px-6" data-aviso-dias>
     <p class="aviso-barra">
       <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round]"><circle cx="12" cy="12" r="9" /><path d={reloj} /></svg>
       <span><strong>Horario especial:</strong>{' '}
         {dias.map((d, i) => <span data-fecha={d.fecha}>{i > 0 && ' · '}el {d.cuando}, <strong>{d.que}</strong></span>)}
       </span>
     </p>
-  </div>
+  </aside>
 ) : (
   <div class:list={['aviso-lista', clase]} data-aviso-dias>
     <p class="aviso-lista-titulo">Días especiales</p>
@@ -35,6 +37,47 @@ const reloj = 'M12 7v5l3.5 2';
   const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Atlantic/Canary' }).format(new Date());
   document.querySelectorAll<HTMLElement>('[data-fecha]').forEach((el) => { if ((el.dataset.fecha ?? '') < hoy) el.remove(); });
   document.querySelectorAll<HTMLElement>('[data-aviso-dias]').forEach((el) => { if (!el.querySelector('[data-fecha]')) el.remove(); });
+
+  // 7-dic-2026 («A la medida del móvil»): en el móvil (menos de 640 px) la lista de «Días especiales» se pliega en una
+  // fila con el número de días, que se abre al tocarla. En diciembre son 7 días y la lista medía unos 200 px en cada
+  // sitio donde sale (pie, horario de Contacto y tienda de Nosotros): en Contacto hacía la cabecera más alta que dos
+  // pantallas. Los próximos 7 días ya salen en la franja amarilla de arriba. Sin JavaScript, en la tableta y en el
+  // ordenador, la lista se ve entera como siempre. Mismo patrón que las familias de «Qué distribuimos».
+  const movil = matchMedia('(max-width: 639px)');
+  const listas = [...document.querySelectorAll<HTMLElement>('.aviso-lista')];
+  const plegar = () => listas.forEach((lista, i) => {
+    const titulo = lista.querySelector<HTMLElement>('.aviso-lista-titulo');
+    const dias = lista.querySelector<HTMLElement>('ul');
+    if (!titulo || !dias) return;
+    let boton = titulo.querySelector<HTMLButtonElement>('.aviso-lista-boton');
+    if (movil.matches && !boton) {
+      boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'aviso-lista-boton';
+      boton.append(...titulo.childNodes);
+      const cuenta = document.createElement('span');
+      cuenta.className = 'aviso-lista-cuenta';
+      cuenta.textContent = `· ${dias.children.length}`;
+      boton.append(' ', cuenta);
+      titulo.append(boton);
+      dias.id ||= `dias-especiales-${i}`;
+      boton.setAttribute('aria-controls', dias.id);
+      boton.setAttribute('aria-expanded', 'false');
+      dias.hidden = true;
+      boton.addEventListener('click', () => {
+        const abrir = boton!.getAttribute('aria-expanded') !== 'true';
+        boton!.setAttribute('aria-expanded', String(abrir));
+        dias.hidden = !abrir;
+      });
+    } else if (!movil.matches && boton) {
+      boton.querySelector('.aviso-lista-cuenta')?.remove();
+      titulo.append(...[...boton.childNodes].filter((n) => n.nodeType !== Node.TEXT_NODE || n.textContent?.trim()));
+      boton.remove();
+      dias.hidden = false;
+    }
+  });
+  plegar();
+  movil.addEventListener('change', plegar);
 </script>
 
 <style>
@@ -48,4 +91,16 @@ const reloj = 'M12 7v5l3.5 2';
   .aviso-lista ul { margin-top: .35rem; display: grid; gap: .15rem; }
   :global(footer) .aviso-lista-titulo, :global(.zona-oscura) .aviso-lista-titulo, :global(.horario-oscuro) .aviso-lista-titulo { color: var(--color-amarillo); }
   :global(footer) .aviso-lista strong { color: #fff; }
+  /* Plegada en el móvil (script de arriba): la fila del título hace de botón, con 44 px para el dedo y la flecha de las
+     familias de «Qué distribuimos» */
+  .aviso-lista ul[hidden] { display: none; }
+  :global(.aviso-lista-boton) {
+    display: flex; align-items: center; gap: .35rem; width: 100%; min-height: 2.75rem; margin-block: -.6rem -.35rem;
+    font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-align: left; cursor: pointer;
+  }
+  :global(.aviso-lista-boton)::after {
+    content: ""; flex-shrink: 0; width: .5rem; height: .5rem; margin: 0 .35rem 0 auto; border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor; transform: translateY(-25%) rotate(45deg); transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+  }
+  :global(.aviso-lista-boton[aria-expanded="true"])::after { transform: translateY(15%) rotate(-135deg); }
 </style>

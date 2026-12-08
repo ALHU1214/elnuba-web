@@ -74,10 +74,11 @@ const flecha = 'M5 12h14 M13 6l6 6-6 6';
   {/* 16-nov-2026 (Álvaro): sin la franja de marcas; las marcas ya salen nombradas en el texto de abajo */}
 
   {/* 1. QUIÉNES SOMOS: el +35 que se escribe solo */}
-  <section class="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-28">
+  {/* seccion-anios y anios-caja (8-dic-2026): solo para las reglas del móvil de global.css (apartado 13), sin :has() */}
+  <section class:list={['mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-28', anios && 'seccion-anios']}>
     <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-16">
       {anios && (
-        <div class="lg:col-span-5" aria-hidden="true">
+        <div class="anios-caja lg:col-span-5" aria-hidden="true">
           <svg viewBox="0 0 520 290" class="anios-trazo w-full max-w-md lg:max-w-none" data-al-ver="0.55">
             {trazosAnios.map((t) => <path d={t.d} transform={t.transform} stroke-width={t.grosor} pathLength="1" style={`--n:${t.n}`} />)}
           </svg>

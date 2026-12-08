@@ -1083,3 +1083,238 @@ header[data-con-sombra] .barra { box-shadow: 0 2px 6px rgb(19 32 58 / .07), 0 18
   .servicios li { background: none; box-shadow: none; border-radius: 0; min-height: 0; padding: .8rem 1.25rem; }
   .servicios li + li { border-top: 1px solid var(--color-linea); }
 }
+
+/* ===================================================================================================================
+   A LA MEDIDA DEL MÓVIL (7-dic-2026, encargo prompt-movil-opus-INTERNA.md). Cada sección pensada para la pantalla del
+   móvil: alta, estrecha y con el pulgar. Lo que se ve de verdad = alto de la pantalla (svh, con las barras del navegador
+   puestas) menos la cabecera (74 px) y la barra de contacto de abajo (75 px): unos 515 px en un iPhone 13 y 404 en un
+   iPhone SE. Ninguna pieza que se lee de una vez (tarjeta, paso, recuadro, foto con su texto) debería pasar de eso.
+   No se encoge la letra (texto ≥ 16 px, botones ≥ 44 px): el ahorro sale de la composición (márgenes, orden, plegar
+   lo que es lista). TODO va por debajo de 1024 px: el ordenador no cambia (se comprueba píxel a píxel).
+   Medidas, antes y después: proyecto/movil-INTERNA.md. Medidor: proyecto/medir-movil/pantalla.py
+   =================================================================================================================== */
+
+/* Lo que se ve de verdad en el móvil: alto pequeño de la pantalla (svh) − cabecera − barra de contacto */
+:root { --alto-barra: 0px; --visible: calc(100svh - var(--alto-cabecera) - var(--alto-barra)); }
+@media (max-width: 767px) { :root { --alto-barra: calc(4.7rem + env(safe-area-inset-bottom, 0px)); } }
+
+/* Muesca y raya de abajo (viewport-fit=cover en Base.astro): los márgenes de los lados nunca menos que la muesca (en
+   horizontal mide unos 47 px) y lo fijo de abajo, por encima de la raya de inicio del iPhone */
+@media (max-width: 767px) {
+  .mx-auto.px-4 { padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
+  .barra-contacto { left: max(.75rem, env(safe-area-inset-left, 0px)); right: max(.75rem, env(safe-area-inset-right, 0px)); }
+  .cookies { bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); left: max(.75rem, env(safe-area-inset-left, 0px)); right: max(.75rem, env(safe-area-inset-right, 0px)); }
+  /* El final de la página se lee por encima de la barra de contacto (y de la raya del iPhone). El hueco de debajo va
+     dentro del pie, en su marino: antes era del color piedra del fondo y la barra quedaba flotando sobre una franja clara */
+  body { padding-bottom: 0; }
+  body > footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .mx-auto.px-4 { padding-left: max(1.5rem, env(safe-area-inset-left, 0px)); padding-right: max(1.5rem, env(safe-area-inset-right, 0px)); }
+  .cookies { left: max(1.25rem, env(safe-area-inset-left, 0px)); bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (max-width: 639px) {
+  /* --- 1. Portada del inicio: título, frase y los dos botones en la primera pantalla. Antes, a 390 × 664 el botón de
+     llamar quedaba 54 px por debajo y en un iPhone SE no se veía ningún botón (ni la barra de abajo). Márgenes de
+     dentro más justos; la letra, igual (el H1 sigue a 37-39 px) */
+  .portada .zona-oscura { padding: 1.5rem; }
+  .portada .entra > h1 { margin-top: 1rem; }
+  .portada .entra > h1 + p { margin-top: .9rem; }
+  .portada .entra > p + div { margin-top: 1.5rem; }
+  .portada .entra > div + p { margin-top: .85rem; }
+
+  /* --- 2. Cabeceras de las páginas (Encabezado.astro): lo mismo, miga, etiqueta, título, entradilla y botones más juntos */
+  .encabezado .zona-oscura { padding: 1.5rem; }
+  .encabezado .entra > .antetitulo { margin-top: 1rem; }
+  .encabezado .entra > h1 { margin-top: .75rem; }
+  .encabezado .entra > h1 + p { margin-top: .9rem; }
+  .encabezado .entra > div.flex { margin-top: 1.5rem; }
+  .encabezado .entra > div.flex + p { margin-top: .85rem; }
+  .encabezado-extra { margin-top: 1.25rem; }
+  /* Contacto: teléfono, horario y correo dentro del bloque marino, con menos aire entre ellos */
+  .encabezado .zona-oscura.grid { gap: 1.5rem; }
+  .encabezado .zona-oscura.grid > .entra-tarde { padding-top: 1.5rem; }
+  .contacto-directo > div.border-t { margin-top: 1.5rem; padding-top: 1.5rem; }
+}
+@media (max-width: 359px) { .portada .zona-oscura, .encabezado .zona-oscura { padding: 1.25rem; } }
+
+/* Pantallas bajas (iPhone SE y parecidos, 553 px de alto o menos con las barras del navegador): los botones suben
+   justo debajo del título y la frase va después, para que en la primera pantalla se vean el título y los botones.
+   En las pantallas más altas, el orden de siempre (título, frase, botones) ya cabe entero */
+@media (max-width: 639px) and (max-height: 640px) {
+  .portada .entra { display: flex; flex-direction: column; align-items: flex-start; }
+  .portada .entra > * { align-self: stretch; }
+  .portada .entra > .antetitulo { align-self: flex-start; }
+  .portada .entra > h1 + p { order: 1; margin-top: 1.25rem; }
+  .portada .entra > p + div { margin-top: 1.25rem; }
+}
+/* Empresas: la caja del pedido y el +35 (hueco «extra» de la cabecera) van después de los botones en el móvil; antes
+   empujaban los botones 200 px por debajo de la primera pantalla. Y la entradilla también va después de los botones:
+   su título ocupa cinco líneas y, con la frase delante, «Llamar» se quedaba fuera de la primera pantalla hasta en los
+   móviles de 393 × 660. Las demás cabeceras con botones (Colegios) hacen lo mismo solo en las pantallas bajas, como la
+   portada del inicio. El orden de lectura y del tabulador no cambia (la frase no se enfoca) */
+@media (max-width: 639px) {
+  .encabezado .entra.entra-con-extra { display: flex; flex-direction: column; align-items: flex-start; }
+  .encabezado .entra.entra-con-extra > * { align-self: stretch; }
+  .encabezado .entra.entra-con-extra > .antetitulo { align-self: flex-start; }
+  .encabezado .entra > .encabezado-extra { order: 1; }
+  .encabezado .entra.entra-con-extra > h1 + p { order: 1; margin-top: 1.25rem; }
+  .encabezado .entra.entra-con-extra > h1 + p + .encabezado-extra + div.flex { margin-top: 1.25rem; }
+}
+@media (max-width: 639px) and (max-height: 640px) {
+  .encabezado div.entra.entra-con-botones { display: flex; flex-direction: column; align-items: flex-start; }
+  .encabezado div.entra.entra-con-botones > * { align-self: stretch; }
+  .encabezado div.entra.entra-con-botones > .antetitulo { align-self: flex-start; }
+  .encabezado div.entra.entra-con-botones > h1 + p { order: 1; margin-top: 1.25rem; }
+  .encabezado div.entra.entra-con-botones > div.flex { margin-top: 1.25rem; }
+}
+/* Mientras sale la franja amarilla de días especiales (unos 100 px en el móvil), el mismo orden de las pantallas bajas
+   también en las de hasta 760 px de alto: a 390 × 664 «Llamar» se quedaba a medias. Cuando la franja se va (el script
+   de AvisoCierres la quita al pasar los días), vuelve solo el orden de siempre.
+   8-dic-2026: sin :has(). Con «body:has(.aviso-barra)» (y los :has() de las cabeceras y de Nosotros) el navegador
+   recalculaba los estilos de toda la página en cada desplazamiento: con la CPU 4 veces más lenta, unos 28 tirones al
+   bajar por el inicio. Ahora se mira el <aside> de la franja, que va justo antes de <main> (Base.astro), y las cabeceras
+   llevan clases (entra-con-extra y entra-con-botones, en Encabezado.astro). Mismo resultado y 0 tirones. No usar :has()
+   sobre body ni sobre bloques grandes */
+@media (max-width: 639px) and (max-height: 760px) {
+  aside[data-aviso-dias] ~ * :is(.portada .entra, .encabezado div.entra.entra-con-botones) { display: flex; flex-direction: column; align-items: flex-start; }
+  aside[data-aviso-dias] ~ * :is(.portada .entra, .encabezado div.entra.entra-con-botones) > * { align-self: stretch; }
+  aside[data-aviso-dias] ~ * :is(.portada .entra, .encabezado div.entra.entra-con-botones) > .antetitulo { align-self: flex-start; }
+  aside[data-aviso-dias] ~ * :is(.portada .entra, .encabezado div.entra.entra-con-botones) > h1 + p { order: 1; margin-top: 1.25rem; }
+  aside[data-aviso-dias] ~ * .portada .entra > p + div,
+  aside[data-aviso-dias] ~ * .encabezado div.entra.entra-con-botones > div.flex { margin-top: 1.25rem; }
+}
+
+@media (max-width: 639px) {
+  /* --- 3. Colegios, recuadro de los años: la lista de tres en una línea con sus puntos y los lápices algo más bajos
+     (asoman las puntas, que es lo bonito; preserveAspectRatio "slice" recorta por abajo) */
+  .lado-anios { padding: 1.5rem 1.5rem 1rem; }
+  .lado-anios > p + div + p { margin-top: 1rem; }
+  .lado-anios ul { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin-top: .75rem; }
+  .lado-anios ul > li { margin: 0; }
+  .encabezado svg.lapices { height: 6.5rem; }
+
+  /* --- 4. Colegios, «Nos mandas la lista»: la foto se queda con lo que deja la pantalla después del título (nunca más
+     que su 4:3), y los pasos más juntos para que el bloque blanco quepa entero */
+  .lista-titulo + .grid { margin-top: 1.75rem; gap: 1.25rem; }
+  .lista-titulo + .grid > figure { aspect-ratio: auto; height: clamp(11rem, calc(var(--visible) - 12.5rem), calc((100vw - 2rem) * .75)); }
+  .lista-pasos li { padding: 1.1rem 0; gap: .9rem; }
+  .lista-pasos + div { margin-top: 1.5rem; }
+
+  /* --- 5. Cómo pedir: el bloque marino más recogido (márgenes de dentro); los pasos, el avión y el número al lado, igual.
+     El canal por el que baja el avión, de 52 a 36 px (el avión mide unos 25): el texto de cada paso gana 16 px de ancho
+     (a 375 px tenía 171 y partía «Por correo o por teléfono» en dos líneas). El camino del avión sale de la posición
+     real de las paradas (script de index.astro), así que se recoloca solo */
+  /* La frase «Sin registros ni formularios…» baja de debajo del título a después de los pasos, encima del botón (con
+     la raya que antes llevaba el botón): así, al llegar a la sección, en los móviles de 360 a 430 px se ven el título y
+     los tres pasos juntos (antes el tercero quedaba cortado), y la frase tranquiliza justo antes de pedir. Sin cambiar
+     el HTML: el contenedor del título se «deshace» (display: contents) y se ordena con flex */
+  .viaje { padding: 1.75rem 1.5rem; display: flex; flex-direction: column; }
+  .viaje > .max-w-3xl { display: contents; }
+  .viaje > .max-w-3xl > .antetitulo { align-self: flex-start; }
+  .viaje .viaje-titulo { margin-top: 1rem; }
+  .viaje .viaje-titulo + p { order: 1; margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--color-linea); }
+  .viaje-ruta { margin-top: 1.5rem; }
+  .viaje-pasos { gap: 1.25rem; padding-left: 2.25rem; }
+  .viaje-parada { left: -1.95rem; }
+  .viaje > div:last-child { order: 2; margin-top: 1.25rem; padding-top: 0; border-top: 0; }
+
+  /* --- 6. Índice de Nosotros y de Empresas: filas más juntas y el número al lado del nombre, como en el índice de una
+     revista («01  Empresas y despachos»), en vez de en una línea propia: cada fila ahorra esa línea (unos 28 px) y las
+     de Empresas ya no pasan de la pantalla a 320 px. Lo de debajo (texto, lista y enlace) va a todo el ancho */
+  .indice-fila { padding: 1.2rem .25rem; gap: .35rem .75rem; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; }
+  .indice-fila > .indice-num { grid-area: 1 / 1; }
+  .indice-fila > .indice-nombre { grid-area: 1 / 2; }
+  .indice-fila > :not(.indice-num, .indice-nombre) { grid-column: 1 / -1; }
+  .indice-fila > .indice-enlace { margin-top: .35rem; }
+  .indice-lista { line-height: 1.6; }
+
+  /* --- 7. Nosotros, reparto: mapa y texto con menos aire, para que el bloque quepa en una pantalla (de 360 px de
+     ancho en adelante; en los más bajos, al llegar se leen el título y el texto, y el mapa viene después) */
+  .reparto-grande { padding: 1.25rem 1.25rem 1.5rem; }
+  .reparto-grande > .grid { gap: 1rem; }
+  .reparto-grande h2 { margin-top: .75rem; }
+  .reparto-grande h2 + p { margin-top: .7rem; }
+
+  /* --- 8. Nosotros, la tienda: el cartel con menos aire */
+  .tienda-datos, .tienda-horario { padding: 1.5rem; }
+  .tienda-horas { margin-top: .6rem; }
+  .tienda-tramo { padding: .75rem 0; }
+  .tienda-extras li { padding: .9rem 1.5rem; }
+
+  /* --- 9. Contacto, «Dónde estamos»: menos aire entre la dirección, el horario y el botón */
+  #los-majuelos .bloque > div:first-child { padding: 1.5rem; }
+  #los-majuelos .direccion-grande { margin-top: 1.1rem; }
+  #los-majuelos .direccion-grande + p + p { margin-top: 1.75rem; }
+  #los-majuelos .horario { margin-top: 1.75rem; }
+  #los-majuelos .btn-primario + ul { margin-top: 1.5rem; padding-top: 1.25rem; }
+
+  /* --- 10. Bloque final: un poco más recogido, para que quepa entero también en el iPhone SE (375 × 553; en el de
+     320 px mide 1,4 pantallas y el corte cae entre el botón del correo y el teléfono) */
+  .final { padding-block: 1.5rem; }
+  .final-reparto { gap: 1rem; }
+  .final .antetitulo + .final-titulo { margin-top: .75rem; }
+  .final-titulo + p { margin-top: .6rem; }
+  .final .btn-primario { margin-top: 1rem; }
+  .final-llamar { padding-top: .9rem; }
+
+  /* --- 11. 404: el avión perdido, más pequeño y pegado al texto */
+  .error { padding: 1.5rem; }
+  .error .entra > h1 { margin-top: 1rem; }
+  .error .entra > h1 + p { margin-top: .9rem; }
+  .error .entra > ul { margin-top: 1.5rem; }
+  .error-dibujo { width: min(100%, 18rem); margin-top: 1.25rem; }
+
+  /* --- 13. Nosotros, el +35 que se escribe solo: en el ordenador acompaña al texto en su columna; en el móvil iba
+     encima, a 240 px de ancho, y empujaba el título y el texto casi media pantalla. Ahora va más pequeño y en una
+     línea con «años en el sector» (se sigue escribiendo a boli al verse) */
+  div.anios-caja { display: flex; align-items: flex-end; gap: .75rem; }
+  .anios-trazo { flex: none; width: 8rem; max-width: none; }
+  .anios-pie { margin: 0 0 .35rem; }
+  section.seccion-anios > .grid { gap: 1.5rem; }
+}
+
+@media (max-width: 639px) {
+  /* --- 12. Inicio, «Elige tu caso»: las tres tarjetas en una fila que se desliza de lado. Antes iban apiladas (2:1) y la
+     sección medía casi dos pantallas para tres fotos. La de delante ocupa el 84 % del ancho y asoma la siguiente, que
+     invita a deslizar; al soltar, cada una se queda encajada (scroll-snap). Se marca la de delante (enlace naranja y
+     foto que se acerca; script de index.astro). Fotos en 4:3, como las demás del móvil, pero nunca más altas de lo que
+     deja la pantalla después del título: al llegar a la sección se ve la fila entera. El texto va dentro de la tarjeta,
+     abajo, y la hace crecer si no cabe: por eso el 4:3 va como alto mínimo y no como aspect-ratio (con overflow
+     hidden, el aspect-ratio no deja crecer la caja y a 320 px el título se cortaba por arriba). Las tres miden lo mismo
+     (la fila las estira a la más alta). Sin JavaScript, igual: es solo CSS. Los 6 px de arriba y abajo son para que no
+     se recorte el aro del foco del teclado */
+  .casos {
+    --caso: .84;
+    display: flex; gap: .75rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    margin: 1.625rem -1rem -.375rem; padding: .375rem 1rem; scroll-padding-inline: 1rem; scrollbar-width: none;
+  }
+  .casos::-webkit-scrollbar { display: none; }
+  .casos > .caso {
+    flex: 0 0 calc(var(--caso) * 100%); scroll-snap-align: start; aspect-ratio: auto;
+    min-height: min(calc((100vw - 2rem) * var(--caso) * .75), calc(var(--visible) - 9rem));
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .casos > .caso > div { position: relative; padding: 1.25rem; }
+}
+@media (max-width: 359px) {
+  /* En los móviles de 320 px, la tarjeta un poco más ancha, el texto más cerca del borde y la pastilla sin la flecha
+     (como los botones a este ancho), para que «Material para organismos» quepa en una línea (sigue asomando la
+     siguiente tarjeta) */
+  .casos { --caso: .88; }
+  .casos > .caso > div { padding: 1rem; }
+  .casos .caso-flecha { display: none; }
+  /* Cómo pedir a 320 px: la frase vuelve debajo del título, como en el ordenador. A este ancho cada paso parte su texto
+     en cuatro líneas (118 px) y no caben el título y los tres pasos en los 305 px que se ven: con la frase abajo, el
+     borde de la pantalla cortaba el primer paso al llegar. Así se leen el título y la frase, y los pasos entran enteros
+     al bajar. El botón recupera su raya de arriba */
+  .viaje .viaje-titulo + p { order: 0; margin-top: 1rem; padding-top: 0; border-top: 0; }
+  .viaje > div:last-child { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--color-linea); }
+}
+/* --- 14. Contacto y tableta, «Días especiales» dentro del horario claro: en #b93d0a, como la etiqueta «Horario» de al
+   lado (8-dic-2026). Con el naranja de las etiquetas se queda en 4,4 a 1 sobre el melocotón y la norma pide 4,5 (axe lo
+   marcaba en la fila plegada del móvil). En el ordenador sigue igual: cambiarlo es una propuesta (movil-INTERNA.md) */
+@media (max-width: 1023px) {
+  .horario:not(.horario-oscuro) .aviso-lista-titulo { color: #b93d0a; }
+}

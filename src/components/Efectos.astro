@@ -47,9 +47,26 @@
   });
 
   // 2. Los años cuentan desde 0 cuando se ven
+  // 8-dic-2026 («A la medida del móvil»): por debajo de 1024 px el número guarda desde el principio el ancho que tendrá
+  // al final. Con una cifra cabía al lado de la caja del pedido de Empresas y, al llegar a dos, bajaba de línea y
+  // empujaba todo 76 px hacia abajo (de unos 390 a 412 px de ancho: CLS 0,11). En el ordenador no pasa y no se toca.
+  const guardarAncho = matchMedia('(max-width: 1023px)').matches;
   if (!reducir) document.querySelectorAll<HTMLElement>('[data-contar]').forEach((el) => {
     const fin = parseInt(el.dataset.contar || '', 10);
     if (!fin) return;
+    if (guardarAncho) {
+      // Se mide con el número final, que es el que trae la página, y otra vez cuando acaba de cargar la letra
+      const medir = () => {
+        const ahora = el.textContent;
+        el.style.minWidth = '';
+        el.textContent = String(fin);
+        el.style.minWidth = `${el.getBoundingClientRect().width}px`;
+        el.textContent = ahora;
+      };
+      el.style.display = 'inline-block';
+      medir();
+      document.fonts?.ready.then(medir);
+    }
     el.textContent = '0';
     const vc = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;

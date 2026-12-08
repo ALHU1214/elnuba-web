@@ -51,6 +51,10 @@ const n = libros.length;
   .libro-blanco { background: #fff; color: var(--color-tinta); outline: 1.5px solid var(--color-linea); outline-offset: -1.5px; }
   .balda { background: var(--color-madera); box-shadow: 0 6px 14px -6px rgb(19 32 58 / .35); }
   @media (max-width: 639px) { .libro { height: 1.8rem; font-size: .78rem; margin-top: 2px; } } /* móvil compacto (6-dic-2026) */
+  /* 8-dic-2026 («A la medida del móvil»): en el móvil y la tableta, los lomos rojos llevan el rojo de las tarjetas de
+     «Material» de las preguntas (#d63b3b). Con el del logo, la letra blanca se queda en 3,95 a 1 y la norma pide 4,5 (axe).
+     En el ordenador sigue igual: cambiarlo es una propuesta (proyecto/movil-INTERNA.md) */
+  @media (max-width: 1023px) { .libro-rojo { background: #d63b3b; } }
   @media (min-width: 1024px) { .libro { height: 2.15rem; font-size: .86rem; } }
   @media (hover: hover) { .libro:hover { translate: 14px 0; } }
   @keyframes libro-cae {

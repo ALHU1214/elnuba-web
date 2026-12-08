@@ -9,9 +9,12 @@ import { ruta } from '../lib/ruta';
 interface Props {
   src: string; alt: string; width: number; height: number; sizes: string;
   loading?: 'lazy' | 'eager'; fetchpriority?: 'high' | 'low' | 'auto'; class?: string; style?: string;
-  formatoMovil?: [number, number]; // formato del recorte del móvil (por defecto 4:3; las tarjetas del inicio, 2:1)
+  formatoMovil?: [number, number]; // formato del recorte del móvil (por defecto 4:3)
+  // 7-dic-2026: ancho de la foto en el móvil, si no va a lo ancho (las tarjetas de «Elige tu caso», en una fila que se
+  // desliza de lado, miden el 84 % de la pantalla): así el navegador no baja una foto más grande de lo que se ve
+  sizesMovil?: string;
 }
-const { src, alt, width, height, sizes, loading = 'lazy', fetchpriority, class: clase, style, formatoMovil = [4, 3] } = Astro.props;
+const { src, alt, width, height, sizes, loading = 'lazy', fetchpriority, class: clase, style, formatoMovil = [4, 3], sizesMovil = 'calc(100vw - 2rem)' } = Astro.props;
 const altoMovil = Math.round(800 * formatoMovil[1] / formatoMovil[0]);
 const base = src.replace(/\.webp$/, '');
 // 24-nov-2026: la variante pequeña es de 720 px (antes 480: en las tarjetas del ordenador se veían blandas)
@@ -23,7 +26,7 @@ const juego = (ext: string) => `${ruta(`${base}-720.${ext}`)} 720w, ${ruta(`${ba
 // Los huecos de las fotos son 4:3 en el móvil (aspect-[4/3]); si se pone una foto en un hueco con otro formato en el
 // móvil, hay que generarle su recorte (optimizar_fotos.py, MOVIL)
 const movil = (ext: string) => `${ruta(`${base}-m600.${ext}`)} 600w, ${ruta(`${base}-m800.${ext}`)} 800w`;
-const sizesMovil = 'calc(100vw - 2rem)'; // en el móvil todas las fotos van a lo ancho, con 16 px de margen a cada lado
+// sizesMovil: en el móvil las fotos van a lo ancho, con 16 px de margen a cada lado, salvo que se diga otra cosa
 ---
 <picture>
   <source media="(max-width: 639px)" type="image/avif" srcset={movil('avif')} sizes={sizesMovil} width="800" height={altoMovil} />

@@ -35,7 +35,10 @@ const robots = !PUBLICADA ? 'noindex, nofollow' : indexar ? null : 'noindex, fol
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* viewport-fit=cover (7-dic-2026, «A la medida del móvil»): en los iPhone con muesca la web usa toda la pantalla y
+         cada pieza se aparta sola de la muesca y de la raya de abajo con env(safe-area-inset-*) (global.css, final). En el
+         ordenador no cambia nada: ahí esos márgenes valen 0 */}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     {!sinCanonica && <link rel="canonical" href={canonica} />}

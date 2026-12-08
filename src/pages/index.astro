@@ -115,13 +115,15 @@ const pasos = [
   <section class="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-20">
     <p class="antetitulo text-xs font-bold tracking-[.2em] text-naranja-oscuro uppercase">Para quién trabajamos</p>
     <h2 class="mt-3 text-4xl md:text-5xl">Elige tu caso</h2>
-    <div class="mt-8 grid gap-3 md:mt-10 md:grid-cols-3 md:gap-4">
+    {/* .casos (7-dic-2026, «A la medida del móvil»): en el móvil, las tres tarjetas en una fila que se desliza de lado
+        (global.css); antes iban apiladas y la sección medía casi dos pantallas */}
+    <div class="casos mt-8 grid gap-3 md:mt-10 md:grid-cols-3 md:gap-4">
       {clientes.map((c) => (
         <a href={ruta(c.href)} class="caso group foto-velo relative isolate block aspect-[2/1] overflow-hidden rounded-[2rem] sm:aspect-[16/10] md:aspect-[4/5]">
-          <Foto src={c.img} alt={c.alt} width={960} height={640} formatoMovil={[2, 1]} sizes="(min-width: 1280px) 400px, (min-width: 768px) 32vw, 100vw" class="caso-foto absolute inset-0 -z-10 size-full object-cover" style={c.pos ? `object-position: ${c.pos}` : undefined} />
+          <Foto src={c.img} alt={c.alt} width={960} height={640} sizesMovil="calc((100vw - 2rem) * .84)" sizes="(min-width: 1280px) 400px, (min-width: 768px) 32vw, 100vw" class="caso-foto absolute inset-0 -z-10 size-full object-cover" style={c.pos ? `object-position: ${c.pos}` : undefined} />
           <div class="absolute inset-x-0 bottom-0 z-10 p-6 text-white md:p-8">
             <h3 class="text-2xl text-white md:text-[1.65rem]"><span class="caso-marca">{c.titulo}</span></h3>
-            <p class="mt-2 hidden text-white/80 sm:block">{c.texto}</p>{/* 24-nov-2026: en el móvil, sin esta línea; la tarjeta mide la mitad de alto (2:1) */}
+            <p class="mt-2 hidden text-white/80 sm:block">{c.texto}</p>{/* 24-nov-2026: en el móvil, sin esta línea. Desde el 7-dic-2026 la tarjeta del móvil va en la fila que se desliza (.casos en global.css: foto 4:3 y aspect-[2/1] anulado) */}
             <span class="caso-enlace">
               {c.enlace}
               <svg aria-hidden="true" viewBox="0 0 24 24" class="caso-flecha size-4 fill-none stroke-current stroke-[2.5]"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
@@ -208,9 +210,23 @@ const pasos = [
 <script>
   // "Elige tu caso" en el móvil (17-nov-2026): sin ratón, el caso se marca con el subrayador cuando su foto pasa por el
   // centro de la pantalla. En el ordenador lo hace el ratón (CSS :hover), así que esto solo se activa sin ratón.
+  // 7-dic-2026 («A la medida del móvil»): por debajo de 640 px las tarjetas van en una fila que se desliza de lado, así
+  // que se marca la que se ve entera en la fila (la de delante); en la tableta, apiladas, la que pasa por el centro
   if (matchMedia('(hover: none)').matches) {
-    const marcar = new IntersectionObserver((entradas) => entradas.forEach((e) => e.target.classList.toggle('marcado', e.isIntersecting)), { rootMargin: '-42% 0px -42% 0px' });
-    document.querySelectorAll('.caso').forEach((c) => marcar.observe(c));
+    const casos = [...document.querySelectorAll<HTMLElement>('.caso')];
+    const fila = document.querySelector<HTMLElement>('.casos');
+    const movil = matchMedia('(max-width: 639px)');
+    let marcar: IntersectionObserver | undefined;
+    const vigilar = () => {
+      marcar?.disconnect();
+      casos.forEach((c) => c.classList.remove('marcado'));
+      marcar = movil.matches && fila
+        ? new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('marcado', e.intersectionRatio >= 0.6)), { root: fila, threshold: [0, 0.6, 1] })
+        : new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('marcado', e.isIntersecting)), { rootMargin: '-42% 0px -42% 0px' });
+      casos.forEach((c) => marcar!.observe(c));
+    };
+    vigilar();
+    movil.addEventListener('change', vigilar);
   }
 </script>
 
@@ -313,7 +329,10 @@ const pasos = [
       } else {
         haciaMapa = false;
         escala = 1.15;
-        pts.push([c[0][0] + 10, c[0][1] - 60]);
+        // 7-dic-2026 («A la medida del móvil»): entra por la izquierda, a la altura de la primera parada, como sale por
+        // abajo. Antes bajaba desde 60 px por encima de la parada y, con los pasos más cerca del título, pasaba por
+        // encima de «en tres pasos»
+        pts.push([-70, c[0][1] - 4]);
         c.forEach((p, i) => { pts.push(p); if (i < n) pts.push([p[0] + (i % 2 ? -12 : 12), (p[1] + c[i + 1][1]) / 2]); });
         pts.push([-70, c[n][1] + 46]); // sale por la izquierda, fuera del bloque
       }

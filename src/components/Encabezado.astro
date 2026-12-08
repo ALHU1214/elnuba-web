@@ -31,10 +31,13 @@ const migaJsonld = {
 ---
 {/* 15-nov-2026 (Álvaro): con marcas y algo al lado (Colegios, Empresas, Nosotros), en el ordenador la cabecera mide lo
      que deja la ventana para que lo último que se vea sea la franja de marcas y un poco de fondo. CSS: .cabecera-interior */}
-<section class:list={['mx-auto max-w-7xl px-4 pt-3 md:px-6 md:pt-5', marcas && conLado && 'cabecera-interior']}>
+{/* .encabezado (7-dic-2026): solo para colgarle las medidas del móvil (global.css, «A la medida del móvil») */}
+<section class:list={['encabezado mx-auto max-w-7xl px-4 pt-3 md:px-6 md:pt-5', marcas && conLado && 'cabecera-interior']}>
   <div class:list={['grid gap-3 md:gap-4', conLado && 'lg:grid-cols-12']}>
     <div class:list={['zona-oscura relative overflow-hidden rounded-[2rem] p-7 sm:p-10 lg:p-12', dentro ? 'grid gap-8 sm:gap-10 lg:grid-cols-12 lg:items-center lg:gap-0' : 'flex flex-col justify-center', conLado && 'lg:col-span-7']}>
-      <div class:list={['entra', dentro && 'min-w-0 lg:col-span-7 lg:pr-12']}>
+      {/* entra-con-extra y entra-con-botones (8-dic-2026): solo para las reglas del móvil de global.css. Antes se
+          buscaban con :has() y el navegador recalculaba toda la página en cada desplazamiento (tirones al bajar) */}
+      <div class:list={['entra', dentro && 'min-w-0 lg:col-span-7 lg:pr-12', extra && 'entra-con-extra', botones && 'entra-con-botones']}>
         <nav aria-label="Estás aquí" class="text-sm text-tinta/70">
           <a href={ruta('/')} class="toque hover:text-tinta hover:underline">Inicio</a>{/* toque: 44 px para el dedo (24-nov-2026) */}
           <span aria-hidden="true" class="mx-2">/</span>

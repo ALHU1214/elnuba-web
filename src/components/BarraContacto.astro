@@ -22,13 +22,41 @@ const { correo = 'general' } = Astro.props;
 </nav>
 
 <script>
-  // Escondida mientras el botón principal de la portada está en pantalla (o aún por debajo, al principio de la página)
+  // Escondida solo mientras se ve el botón principal de la portada (no hace falta tenerlo dos veces en la pantalla).
+  // 7-dic-2026 («A la medida del móvil»): antes también se escondía mientras ese botón quedaba aún por debajo de la
+  // pantalla, y en los móviles bajos (o con el aviso amarillo de días especiales) la primera pantalla se quedaba sin
+  // ningún botón para pedir presupuesto. Y se buscaba el primer botón naranja de la página: en Nosotros, que no lleva
+  // botones arriba, era el del bloque final, así que la barra no salía hasta el final de la página. Ahora solo cuenta
+  // el de la portada o la cabecera; donde no hay, la barra sale siempre (como ya decía la nota de arriba).
+  // Y solo cuenta si el botón se ve ENTERO: si asoma cortado por abajo, la barra sale (y lo tapa con el mismo botón);
+  // antes, con que asomara un píxel, la barra se escondía y la primera pantalla se quedaba con un botón a medias.
+  // 8-dic-2026: tampoco sale mientras taparía el título de la página. Pasaba en los móviles más bajos con la franja
+  // amarilla de días especiales (320 × 454 y, en Empresas, el iPhone SE): el título llegaba hasta donde va la barra y
+  // esta le tapaba la última línea. En cuanto se baja un poco y el título queda por encima, la barra sale
   const barra = document.querySelector<HTMLElement>('.barra-contacto');
-  const primero = document.querySelector('main .btn-primario');
-  if (barra && primero) {
-    barra.classList.add('barra-oculta');
-    new IntersectionObserver(([e]) => {
-      barra.classList.toggle('barra-oculta', e.isIntersecting || e.boundingClientRect.top > 0);
-    }).observe(primero);
+  const primero = document.querySelector('main > :first-child .btn-primario');
+  const titulo = document.querySelector<HTMLElement>('main h1');
+  if (barra) {
+    let botonEntero = !!primero, tapaTitulo = false;
+    const poner = () => barra.classList.toggle('barra-oculta', botonEntero || tapaTitulo);
+    if (primero) new IntersectionObserver(([e]) => { botonEntero = e.intersectionRatio > 0.98; poner(); }, { threshold: [0, 0.99, 1] }).observe(primero);
+    // El título se mira contra la zona de la barra (de su borde de arriba hasta abajo de la pantalla), solo donde hay barra
+    const movil = matchMedia('(max-width: 767px)');
+    let vigia: IntersectionObserver | undefined;
+    const vigilarTitulo = () => {
+      vigia?.disconnect();
+      tapaTitulo = false;
+      if (titulo && movil.matches) {
+        const zona = Math.ceil(barra.offsetHeight + parseFloat(getComputedStyle(barra).bottom || '0'));
+        const tapa = (r: DOMRectReadOnly) => r.bottom > innerHeight - zona + 1 && r.top < innerHeight - 1;
+        tapaTitulo = tapa(titulo.getBoundingClientRect());
+        vigia = new IntersectionObserver(([e]) => { tapaTitulo = tapa(e.boundingClientRect); poner(); },
+          { rootMargin: `0px 0px -${zona}px 0px`, threshold: [0, 1] });
+        vigia.observe(titulo);
+      }
+      poner();
+    };
+    vigilarTitulo();
+    movil.addEventListener('change', vigilarTitulo);
   }
 </script>
