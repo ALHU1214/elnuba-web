@@ -43,14 +43,16 @@ const reloj = 'M12 7v5l3.5 2';
   // sitio donde sale (pie, horario de Contacto y tienda de Nosotros): en Contacto hacía la cabecera más alta que dos
   // pantallas. Los próximos 7 días ya salen en la franja amarilla de arriba. Sin JavaScript, en la tableta y en el
   // ordenador, la lista se ve entera como siempre. Mismo patrón que las familias de «Qué distribuimos».
+  // 8-dic-2026: las listas con la clase .aviso-plegada (la del pie) van plegadas en todos los tamaños
   const movil = matchMedia('(max-width: 639px)');
   const listas = [...document.querySelectorAll<HTMLElement>('.aviso-lista')];
   const plegar = () => listas.forEach((lista, i) => {
     const titulo = lista.querySelector<HTMLElement>('.aviso-lista-titulo');
     const dias = lista.querySelector<HTMLElement>('ul');
     if (!titulo || !dias) return;
+    const plegada = movil.matches || lista.classList.contains('aviso-plegada');
     let boton = titulo.querySelector<HTMLButtonElement>('.aviso-lista-boton');
-    if (movil.matches && !boton) {
+    if (plegada && !boton) {
       boton = document.createElement('button');
       boton.type = 'button';
       boton.className = 'aviso-lista-boton';
@@ -69,7 +71,7 @@ const reloj = 'M12 7v5l3.5 2';
         boton!.setAttribute('aria-expanded', String(abrir));
         dias.hidden = !abrir;
       });
-    } else if (!movil.matches && boton) {
+    } else if (!plegada && boton) {
       boton.querySelector('.aviso-lista-cuenta')?.remove();
       titulo.append(...[...boton.childNodes].filter((n) => n.nodeType !== Node.TEXT_NODE || n.textContent?.trim()));
       boton.remove();
@@ -103,4 +105,6 @@ const reloj = 'M12 7v5l3.5 2';
     border-bottom: 2px solid currentColor; transform: translateY(-25%) rotate(45deg); transition: transform .3s cubic-bezier(.22, 1, .36, 1);
   }
   :global(.aviso-lista-boton[aria-expanded="true"])::after { transform: translateY(15%) rotate(-135deg); }
+  /* 8-dic-2026: desde 640 px (listas plegadas con .aviso-plegada, como la del pie) la flecha va pegada al texto, no al borde */
+  @media (min-width: 640px) { :global(.aviso-lista-boton) { width: auto; } :global(.aviso-lista-boton)::after { margin-left: .2rem; } }
 </style>

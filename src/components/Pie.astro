@@ -33,7 +33,9 @@ const d = negocio.direccion;
           {negocio.horario
             ? <dl class="pie-horario">{filasHorario.map((f) => <><dt>{f.dias}</dt><dd>{f.horas}</dd></>)}</dl>
             : <p class="mt-3"><Pendiente /></p>}
-          <AvisoCierres />
+          {/* 8-dic-2026 (Álvaro: «demasiado grande queda el footer con los días especiales»): plegados en todos los
+              tamaños, como en el móvil («Días especiales · 6», se abren al pulsar). Los próximos 7 ya salen en la franja amarilla */}
+          <AvisoCierres class="aviso-plegada" />
         </div>
         <div class="movil-sobra">
           <h2 class="pie-rotulo">La web</h2>
