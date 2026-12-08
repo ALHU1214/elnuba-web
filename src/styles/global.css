@@ -417,7 +417,8 @@ li:nth-child(3n) .icono-tile { background: #ffdcdc; color: #b42323; }
 .mapa-pin { width: 2.4rem; height: 2.4rem; color: var(--color-naranja); filter: drop-shadow(0 5px 6px rgb(19 32 58 / .28)); transition: transform .25s cubic-bezier(.22, 1, .36, 1); }
 .mapa-portada:hover .mapa-pin { transform: translateY(-3px); }
 .mapa-boton { padding: .45rem 1rem; border-radius: 999px; background: #fff; color: var(--color-tinta); font-size: .9375rem; font-weight: 700; box-shadow: 0 6px 16px -8px rgb(19 32 58 / .4); }
-.mapa-aviso { padding: .1rem .55rem; border-radius: 999px; background: rgb(255 255 255 / .75); color: var(--color-gris); font-size: .75rem; }
+/* 8-dic-2026: en un mapa estrecho (Contacto a 1024) el aviso baja a dos líneas centradas, sin tocar los bordes */
+.mapa-aviso { max-width: calc(100% - 2rem); padding: .1rem .55rem; border-radius: .75rem; background: rgb(255 255 255 / .75); color: var(--color-gris); font-size: .75rem; text-align: center; }
 /* 13-nov-2026: la chincheta, con su onda y (en el mapa grande) el nombre debajo. Cae en su sitio al ver el mapa
    (MapaGoogle.astro pone .aterriza); con "reducir movimiento" ya está quieta en su sitio */
 .mapa-sitio { position: relative; display: flex; flex-direction: column; align-items: center; }
@@ -456,11 +457,66 @@ li:nth-child(3n) .icono-tile { background: #ffdcdc; color: #b42323; }
 .contacto-flecha { transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
 .contacto-directo a:is(:hover, :focus-visible) .contacto-flecha { transform: translate(3px, -3px); }
 .contacto-directo a:is(:hover, :focus-visible) .contacto-dato { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .16em; }
+/* Contacto en el ordenador (8-dic-2026, Álvaro: «hazlo más estructurado visualmente, el bloque azul es demasiado grande
+   en PC»). Antes el horario, con los días especiales, iba en la columna de la derecha debajo del teléfono y estiraba el
+   bloque hasta 758 px a 1440 (con los 7 días de diciembre); el título quedaba centrado en un hueco enorme. Ahora son
+   tres piezas: el título arriba a la izquierda; a su derecha, «Llámanos» y «Escríbenos» separados por rayas; y debajo,
+   a todo lo ancho, la franja del horario con los días especiales en dos columnas. Sin días especiales (casi todo el
+   año), el horario va en una sola fila. A 1440 px: 619 px de alto con los 7 días de diciembre y 512 sin ninguno.
+   Solo desde 1024 px: en el móvil y la tableta no cambia nada. display: contents deja que las piezas del hueco
+   «dentro» se coloquen en la rejilla del bloque marino; el HTML sigue en el mismo orden (teléfono, horario, correo) y
+   el horario no tiene nada que se pueda tocar, así que con el tabulador se va en el mismo orden en que se ve.
+   8-dic-2026, noche (Álvaro: «en Contacto es demasiado grande el bloque azul, hazlo mejor visualmente»): fuera la
+   franja de abajo. Ahora son dos columnas: a la izquierda, el título y, debajo, el horario en una línea con «Días
+   especiales · 6» plegado (Horario diasPlegados; enteros salen justo debajo, en «Dónde estamos»); a la derecha, el
+   teléfono y el correo. Sin caja alrededor del horario: una raya fina encima. 593 → 446 px a 1440 y 528 a 1024 (con los días de diciembre) */
+@media (min-width: 1024px) {
+  .cabecera-con-dentro { grid-template-rows: auto 1fr auto; }
+  .cabecera-dentro, .contacto-directo { display: contents; }
+  .cabecera-con-dentro > .entra { grid-column: 1 / 8; grid-row: 1 / 3; align-self: start; }
+  .contacto-directo > * { animation: entrar .8s cubic-bezier(.22, 1, .36, 1) .2s both; } /* la entrada del hueco entero */
+  .contacto-telefono { grid-column: 8 / 13; grid-row: 1; align-self: start; border-left: 1px solid var(--color-linea); padding: .25rem 0 1.75rem 3rem; }
+  .contacto-correo { grid-column: 8 / 13; grid-row: 2 / 4; align-self: stretch; margin-top: 0; border-left: 1px solid var(--color-linea); padding-left: 3rem; }
+  .contacto-directo > .horario {
+    grid-column: 1 / 8; grid-row: 3; align-self: end; margin: 2rem 3rem 0 0; padding: 1.25rem 0 0;
+    border-radius: 0; background: none; border-top: 1px solid var(--color-linea);
+    display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 2rem;
+  }
+  .contacto-directo .horario-etiqueta { grid-column: 1; grid-row: 1; }
+  .contacto-directo .horario-filas { grid-column: 2; grid-row: 1; margin-top: 0; grid-template-columns: repeat(4, auto); column-gap: 1rem; }
+  .contacto-directo .horario-filas dd:not(:last-child) { margin-right: 1.75rem; }
+  .zona-oscura .contacto-directo .horario .aviso-lista { grid-column: 1 / -1; grid-row: 2; margin-top: .9rem; }
+  .zona-oscura .contacto-directo .horario .aviso-lista ul { display: block; margin-top: .4rem; columns: 2; column-gap: 2rem; }
+  .zona-oscura .contacto-directo .horario .aviso-lista li { break-inside: avoid; padding-bottom: .2rem; }
+  .contacto-directo .aviso-lista-boton { width: auto; }
+  .contacto-directo .horario-filas dt { white-space: nowrap; }
+}
+/* 1024-1279 px: la columna es estrecha; las horas bajan debajo de «Horario» */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .contacto-directo > .horario { grid-template-columns: 1fr; }
+  .contacto-directo .horario-filas { grid-column: 1; grid-row: 2; margin-top: .6rem; }
+  .contacto-directo .horario-filas dd:not(:last-child) { margin-right: 1.25rem; }
+  .zona-oscura .contacto-directo .horario .aviso-lista { grid-row: 3; }
+}
 /* La dirección en letra de revista: la calle grande y el número enorme en naranja, como el de un portal */
 .direccion-grande { font-size: clamp(2.4rem, 4.6vw, 3.4rem); line-height: 1; letter-spacing: -.04em; }
 .direccion-grande > span { display: block; margin-top: .05em; font-size: 2.6em; line-height: .82; letter-spacing: -.06em; }
 .mismo-sitio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
 .mismo-sitio li { border-top: 1px solid var(--color-linea); padding: .8rem 0; font-weight: 700; line-height: 1.3; }
+/* «Dónde estamos» en el ordenador (8-dic-2026, Álvaro: «el mapa lo puedes hacer más pequeño, que quepa en una
+   pantalla»). Antes el texto iba en una sola columna (1.140 px de alto a 1440) y el mapa, al lado, medía lo mismo.
+   Ahora el texto va en dos columnas (dirección y «Todo en el mismo sitio»; horario, «Cómo llegar» y servicios) y el
+   mapa, más estrecho (un tercio), mide lo que ellas. En el móvil y la tableta el orden no cambia */
+@media (min-width: 1024px) {
+  .donde-texto { grid-column: span 8 / span 8; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.25rem; align-items: start; }
+  .donde-mapa { grid-column: span 4 / span 4; }
+  .donde-b > .horario:first-child { margin-top: 0; }
+  .donde-b .horario-filas { column-gap: 1.25rem; }
+}
+@media (min-width: 1280px) {
+  .donde-texto { column-gap: 3rem; }
+  .donde-b .horario-filas dt { white-space: nowrap; }
+}
 
 /* Textos legales */
 .legal { @apply leading-relaxed text-gris; }

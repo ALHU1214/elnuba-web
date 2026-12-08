@@ -37,8 +37,11 @@ const [usuarioCorreo, dominioCorreo] = negocio.email.split('@');
     entradilla="Te preparamos el presupuesto, resolvemos tus dudas o te decimos si tenemos un artículo."
     botones={false}
     marcas={false}>
+    {/* 8-dic-2026 (Álvaro: «hazlo más estructurado, el bloque azul es demasiado grande en PC»): en el ordenador, el
+        teléfono y el correo van a la derecha del título y el horario baja a una franja a todo lo ancho (global.css,
+        «Contacto en el ordenador»). En el móvil y la tableta, igual que antes: teléfono, horario y correo */}
     <div slot="dentro" class="contacto-directo">
-      <a href={telHref} class="group block">
+      <a href={telHref} class="contacto-telefono group block">
         <span class="flex items-center gap-2 text-xs font-bold tracking-[.2em] text-amarillo uppercase">
           Llámanos
           <svg aria-hidden="true" viewBox="0 0 24 24" class="contacto-flecha size-4 fill-none stroke-current stroke-2"><path d={flecha} /></svg>
@@ -46,8 +49,10 @@ const [usuarioCorreo, dominioCorreo] = negocio.email.split('@');
         <span class="contacto-dato mt-2 block text-[2.4rem] leading-none font-extrabold tracking-[-.04em] whitespace-nowrap text-naranja-vivo tabular-nums sm:text-5xl">{negocio.telefono}</span>
       </a>
       {/* 16-nov-2026 (Álvaro): el horario, resaltado y a la vista, justo debajo del teléfono */}
-      <Horario tono="oscuro" class="mt-5" />
-      <div class="mt-7 border-t border-linea pt-7">
+      {/* 8-dic-2026 (Álvaro: el bloque azul de Contacto «es demasiado grande»): los días especiales, plegados en todos
+          los tamaños («Días especiales · 6», se abren al tocar). Enteros salen justo debajo, en «Dónde estamos» */}
+      <Horario tono="oscuro" class="mt-5" diasPlegados />
+      <div class="contacto-correo mt-7 border-t border-linea pt-7">
         <a href={mailHref} class="group block">
           <span class="flex items-center gap-2 text-xs font-bold tracking-[.2em] text-amarillo uppercase">
             Escríbenos
@@ -65,8 +70,12 @@ const [usuarioCorreo, dominioCorreo] = negocio.email.split('@');
   {/* DÓNDE ESTAMOS: lo principal de la página. La dirección en grande y, al lado, el mapa (la chincheta cae al verlo) */}
   {/* 16-nov-2026: pegado a la cabecera, con el mismo hueco que entre los bloques del mosaico (ya no hay marcas en medio) */}
   <section id={majuelos.id} class="mx-auto max-w-7xl scroll-mt-2 px-4 pt-3 pb-10 md:px-6 md:pt-4 md:pb-20">
-    <div class="bloque grid overflow-hidden lg:grid-cols-12">
-      <div class="p-7 sm:p-10 lg:col-span-5 lg:p-12">
+    {/* 8-dic-2026 (Álvaro: «el mapa lo puedes hacer más pequeño, que quepa en una pantalla»): en el ordenador, el texto
+        va en dos columnas (donde-a: dirección y «Todo en el mismo sitio»; donde-b: horario, «Cómo llegar» y servicios)
+        y el mapa, más estrecho, mide lo que ellas. El orden del HTML no cambia: en el móvil, igual que antes */}
+    <div class="bloque donde grid overflow-hidden lg:grid-cols-12">
+      <div class="donde-texto p-7 sm:p-10 lg:col-span-5 lg:p-12">
+        <div class="donde-a">
         <p class="antetitulo text-xs font-bold tracking-[.2em] text-naranja-oscuro uppercase">Dónde estamos</p>
         <h2 class="direccion-grande mt-6">{calle}<span class="text-naranja-vivo">{numero}</span></h2>
         <p class="mt-4 text-lg leading-relaxed text-gris">{d.zona}<br />{d.cp} {d.localidad} ({d.isla})</p>
@@ -75,9 +84,12 @@ const [usuarioCorreo, dominioCorreo] = negocio.email.split('@');
         <ul class="mismo-sitio mt-4">
           {aqui.map((a) => <li>{a}</li>)}
         </ul>
+        </div>
+        <div class="donde-b">
 
-        {/* 16-nov-2026 (Álvaro): horario resaltado, antes de "Cómo llegar" */}
-        <Horario class="mt-9" />
+        {/* 16-nov-2026 (Álvaro): horario resaltado, antes de "Cómo llegar". 8-dic-2026: con los días especiales plegados,
+            como en la cabecera, para que el bloque quepa en una pantalla (la lista abierta lo alargaba 200 px) */}
+        <Horario class="mt-9" diasPlegados />
         <a href={comoLlegar(majuelos.mapa)} target="_blank" rel="noopener" class="btn-primario mt-6">
           Cómo llegar
           <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 fill-none stroke-2"><path d={flecha} /></svg>
@@ -86,8 +98,9 @@ const [usuarioCorreo, dominioCorreo] = negocio.email.split('@');
         <ul class="mt-8 space-y-2 border-t border-linea pt-6 text-gris">
           {majuelos.extras.filter((e) => e !== 'Recogida de pedidos').map((e) => <li class="flex gap-2.5"><span aria-hidden="true" class="mt-[.45rem] size-1.5 shrink-0 rounded-full bg-naranja"></span>{e}</li>)}
         </ul>
+        </div>
       </div>
-      <div class="relative min-h-[18rem] lg:col-span-7">
+      <div class="donde-mapa relative min-h-[18rem] lg:col-span-7">
         <MapaGoogle consulta={majuelos.mapa} titulo={`Mapa: ${negocio.nombre}, ${d.calle}, ${d.zona}`} etiqueta={`${negocio.nombre} · ${via}`} zona="Polígono Los Majuelos" calle={calle.trim()} class="mapa-grande" />
       </div>
     </div>
