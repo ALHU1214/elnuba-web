@@ -1312,9 +1312,8 @@ header[data-con-sombra] .barra { box-shadow: 0 2px 6px rgb(19 32 58 / .07), 0 18
   .viaje .viaje-titulo + p { order: 0; margin-top: 1rem; padding-top: 0; border-top: 0; }
   .viaje > div:last-child { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--color-linea); }
 }
-/* --- 14. Contacto y tableta, «Días especiales» dentro del horario claro: en #b93d0a, como la etiqueta «Horario» de al
-   lado (8-dic-2026). Con el naranja de las etiquetas se queda en 4,4 a 1 sobre el melocotón y la norma pide 4,5 (axe lo
-   marcaba en la fila plegada del móvil). En el ordenador sigue igual: cambiarlo es una propuesta (movil-INTERNA.md) */
-@media (max-width: 1023px) {
-  .horario:not(.horario-oscuro) .aviso-lista-titulo { color: #b93d0a; }
-}
+/* --- 14. «Días especiales» dentro del horario claro (Contacto y la tienda de Nosotros): en #b93d0a, como la etiqueta
+   «Horario» de al lado (8-dic-2026). Con el naranja de las etiquetas se queda en 4,4 a 1 sobre el melocotón y la norma
+   pide 4,5 (axe). Primero solo por debajo de 1024 px; desde el 8-dic (tarde, Álvaro: «haz todos los puntos»), también
+   en el ordenador. Es la única regla de este bloque que actúa en todas las anchuras */
+.horario:not(.horario-oscuro) .aviso-lista-titulo { color: #b93d0a; }
