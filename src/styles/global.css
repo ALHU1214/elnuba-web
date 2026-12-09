@@ -638,6 +638,20 @@ li:nth-child(3n) .icono-tile { background: #ffdcdc; color: #b42323; }
   .portada .entra .btn-primario, .portada .entra .btn-secundario { padding-block: .65rem; }
   .portada .entra > div + * { margin-top: .6rem; }
 }
+/* 9-dic-2026 (Álvaro: «en el portátil los recuadros se ven demasiado achatados»). En las ventanas de hasta 760 px de
+   alto (portátiles: 1366 × 768 deja unos 625; 1536 × 864, unos 730) meter también los servicios en la primera pantalla
+   aplastaba la foto, los +35 y el reparto. Ahí la primera pantalla vuelve a acabar al final de las marcas (como el
+   10-nov) y los servicios se ven al bajar, con su alto normal. Los recuadros pequeños recuperan su aire */
+@media (min-width: 1024px) and (max-height: 760px) {
+  .portada { min-height: calc(100svh - var(--alto-cabecera) - var(--hueco-marcas) - var(--alto-marcas) - var(--hueco-marcas)); }
+  .servicios li { min-height: 4.5rem; }
+  .portada .bg-naranja, .portada .grid > .bloque { padding: 1.4rem 1.75rem; gap: .75rem; }
+  .portada figure { min-height: 9rem; }
+}
+@media (min-width: 1024px) and (max-height: 680px) {
+  .portada .bg-naranja .text-7xl { font-size: 4.2rem; }
+  .portada .reparto svg { max-height: 6rem; }
+}
 
 /* Cabeceras interiores con franja de marcas (Colegios, Empresas, Nosotros), 15-nov-2026 (Álvaro: "que aparezca solo
    hasta un poquito más de las marcas, para que no se vea mal distribuido"): barra + cabecera + marcas + un poco de
@@ -1345,10 +1359,14 @@ header[data-con-sombra] .barra { box-shadow: 0 2px 6px rgb(19 32 58 / .07), 0 18
     --caso: .84;
     display: flex; gap: .75rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
     margin: 1.625rem -1rem -.375rem; padding: .375rem 1rem; scroll-padding-inline: 1rem; scrollbar-width: none;
+    /* 9-dic-2026 (Álvaro: «la primera vez te deja mover la imagen arriba, abajo, en diagonal; prefiero de uno en
+       uno»). La fila medía 12 px más de alto de lo que enseña y se podía mover también en vertical: ahora solo de lado
+       (el gesto vertical pasa a la página) y cada deslizamiento avanza una tarjeta, por rápido que sea */
+    overflow-y: hidden; touch-action: pan-x pan-y;
   }
   .casos::-webkit-scrollbar { display: none; }
   .casos > .caso {
-    flex: 0 0 calc(var(--caso) * 100%); scroll-snap-align: start; aspect-ratio: auto;
+    flex: 0 0 calc(var(--caso) * 100%); scroll-snap-align: start; scroll-snap-stop: always; aspect-ratio: auto;
     min-height: min(calc((100vw - 2rem) * var(--caso) * .75), calc(var(--visible) - 9rem));
     display: flex; flex-direction: column; justify-content: flex-end;
   }
@@ -1373,3 +1391,13 @@ header[data-con-sombra] .barra { box-shadow: 0 2px 6px rgb(19 32 58 / .07), 0 18
    pide 4,5 (axe). Primero solo por debajo de 1024 px; desde el 8-dic (tarde, Álvaro: «haz todos los puntos»), también
    en el ordenador. Es la única regla de este bloque que actúa en todas las anchuras */
 .horario:not(.horario-oscuro) .aviso-lista-titulo { color: #b93d0a; }
+
+/* 9-dic-2026 (Álvaro: «el banner, más pequeño en el móvil para que entren más marcas»). Por debajo de 640 px: logos al
+   50 % de su alto del ordenador (antes, al 80 %), menos hueco entre ellos y la franja más baja. Se ven unas 5 marcas a
+   la vez en vez de 3. La cinta es más corta, así que tarda menos en dar la vuelta para pasar a la misma velocidad */
+@media (max-width: 639px) {
+  .franja-marcas { padding-block: 1rem; }
+  .franja-marcas .marcas-pista { margin-top: .75rem; }
+  .marca-logo { height: calc(var(--alto) * .5); }
+  .marcas-cinta { gap: 1.75rem; animation-duration: 36s; }
+}
