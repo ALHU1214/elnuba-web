@@ -1,5 +1,5 @@
 # Publica la web en GitHub Pages cada vez que se sube un cambio a main (10-nov-2026).
-# Desde el 4-dic-2026 se publica en https://elnuba.es (public/CNAME).
+# Desde el 13-dic-2026 se publica en https://elnuba.com (public/CNAME); elnuba.es reenvía aquí.
 # 6-dic-2026: también cada día a las 6:00 (hora de Canarias en invierno), para traer de la ficha de Google los días
 # cerrados y los horarios especiales (scripts/cierres-google.mjs, con los secretos GBP_…) y para que los avisos de esos
 # días entren y salgan solos de la web. Sin los secretos, se publica igual con lo que haya en cierres.json.
