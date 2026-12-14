@@ -22,7 +22,7 @@ export const preguntasInicio: Pregunta[] = [
   { tema: 'pedidos', p: '¿Cómo pido un presupuesto?', r: `Llámanos al ${negocio.telefono} o escríbenos a ${negocio.email} con la lista de lo que necesitas.` },
   ...(condiciones.plazoPresupuesto ? [{ tema: 'pedidos' as Tema, p: '¿Cuánto tardan en mandar el presupuesto?', r: `Te lo enviamos ${condiciones.plazoPresupuesto}.` }] : []),
   ...(condiciones.sinCompromiso ? [{ tema: 'pedidos' as Tema, p: '¿El presupuesto tiene algún compromiso?', r: 'No. El presupuesto es gratis y sin compromiso.' }] : []),
-  { tema: 'pedidos', p: '¿Venden solo al por mayor?', r: 'No. También vendemos al público en nuestra tienda de Los Majuelos (La Laguna).' },
+  { tema: 'pedidos', p: '¿Venden solo al por mayor?', r: 'No. Somos mayoristas de papelería, pero también vendemos al público en nuestra tienda de Los Majuelos (La Laguna), en el mismo sitio que el almacén y las oficinas.' },
   { tema: 'pedidos', p: '¿Trabajan con colegios y organismos públicos?', r: 'Sí. Trabajamos con centros educativos y organismos públicos, además de con empresas y despachos.' },
   { tema: 'pedidos', p: '¿Puedo preguntar si tienen un artículo concreto?', r: 'Sí. Escríbenos o llámanos con el artículo y la marca, y te decimos si lo tenemos.' },
   ...(condiciones.pedidoMinimo ? [{ tema: 'pedidos' as Tema, p: '¿Hay pedido mínimo?', r: condiciones.pedidoMinimo }] : []),
