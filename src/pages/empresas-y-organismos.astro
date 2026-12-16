@@ -24,11 +24,11 @@ import { servicios } from '../data/seo';
 const sectores = [
   {
     id: 'empresas', sector: 'Sector privado', num: '01', icono: 'M3 8h18v12H3z M8 8V5h8v3 M3 13h18 M11 13v2h2v-2', titulo: 'Empresas y despachos', texto: 'Para el día a día de tu oficina.',
-    lista: ['Papel, archivo y escritura', 'Tóner y cartuchos', 'Libros jurídicos', 'Entrega en tu oficina', 'Factura electrónica'],
+    lista: ['Folios, archivo y escritura', 'Tóner y cartuchos', 'Libros jurídicos', 'Entrega en tu oficina', 'Factura electrónica'],
   },
   {
     id: 'organismos', sector: 'Sector público', num: '02', icono: 'M3 21h18 M5 21v-9 M9.5 21v-9 M14.5 21v-9 M19 21v-9 M2.5 10 12 4l9.5 6z', titulo: 'Organismos públicos', texto: 'Material de oficina para la administración pública de Canarias.',
-    lista: ['Papel, archivo y escritura', 'Tóner y cartuchos', 'Entrega en tus oficinas', 'Factura electrónica'],
+    lista: ['Folios, archivo y escritura', 'Tóner y cartuchos', 'Entrega en tus oficinas', 'Factura electrónica', 'Contratos públicos de suministro'],
   },
 ];
 const flecha = 'M5 12h14 M13 6l6 6-6 6';
@@ -36,19 +36,23 @@ const flecha = 'M5 12h14 M13 6l6 6-6 6';
 // 10-nov-2026: tres más (Álvaro: "más FAQ"), solo con datos confirmados
 const preguntas = [
   { p: '¿Cómo hago un pedido?', r: `Llámanos al ${negocio.telefono} o escríbenos a ${negocio.email} con lo que necesitas y te preparamos el presupuesto.` },
-  { p: '¿Trabajan con la administración pública?', r: 'Sí. Suministramos material de oficina a organismos públicos de Canarias.' },
+  // 16-dic-2026 (Álvaro: «es cierto»): han ganado contratos públicos de suministro (rastro público: Turismo de Islas Canarias,
+  // adjudicación del 30-sep-2026, y contratos menores con centros públicos de Tenerife en 2022-2023). Sin nombrar organismos ni importes.
+  { p: '¿Trabajan con la administración pública?', r: 'Sí. Suministramos material de oficina a organismos públicos de Canarias y hemos ganado contratos públicos de suministro.' },
   // 24-nov-2026: confirmado por Gonzalo (pregunta 13)
   { p: '¿Hacen factura electrónica?', r: 'Sí. A organismos públicos y a cualquier empresa o cliente que la necesite.' },
   { p: '¿Me llevan el pedido a la oficina?', r: 'Sí, te lo llevamos a tu oficina. Si lo prefieres, también puedes recogerlo en nuestro almacén de Los Majuelos (La Laguna).' },
   { p: '¿Reparten a todas las islas?', r: `Sí, a todas las islas Canarias: ${listaIslas}.` },
   // 15-nov-2026: antes preguntaba por mobiliario, que no venden (Álvaro)
+  // 16-dic-2026: «folios» se busca 100-1.000 veces al mes en Canarias (planificador de Google Ads)
+  { p: '¿Tienen folios?', r: 'Sí. Folios y papel para la oficina, junto con el resto del material: archivo, escritura, tóner y cartuchos. Te lo llevamos todo en el mismo pedido.' },
   { p: '¿Tienen tóner y cartuchos?', r: 'Sí. Consumibles de informática como tóner y cartuchos, además de papel, archivo y material de escritura.' },
   { p: '¿Tienen libros jurídicos?', r: 'Sí, para despachos y profesionales.' },
 ];
 ---
 <Base
-  titulo="Suministros de oficina para empresas y organismos de Canarias · ELNUBA"
-  descripcion="Suministros de oficina, tóner y cartuchos para empresas, despachos y organismos públicos de Canarias. Te lo llevamos a la oficina."
+  titulo="Material y suministros de oficina en Tenerife y Canarias · ELNUBA"
+  descripcion="Material de oficina para empresas, despachos y organismos de Tenerife y Canarias: folios, archivo, tóner y cartuchos. Te lo llevamos a la oficina."
   servicio={servicios.empresas}
   correo="empresa">
 
@@ -58,12 +62,13 @@ const preguntas = [
       que quedaba del mosaico del "Por qué": el mapa del reparto (en blanco, como en el inicio), la entrega y el trato
       directo. Antes: foto de oficina generada con ChatGPT (empresas-oficina.webp, a la Papelera) y la sección "Por qué"
       aparte (mosaico del 16-nov-2026). */}
+  {/* 16-dic-2026: etiqueta sin «despachos» para que quepa en una línea en el móvil; «despachos» sigue en el H2 de abajo */}
   <Encabezado
     correo="empresa"
     miga="Empresas y organismos"
-    antetitulo="Empresas, despachos y organismos públicos"
-    titulo="Material de oficina para empresas y organismos públicos"
-    entradilla="Un proveedor para toda tu oficina: papel, archivo, tóner y cartuchos en un solo pedido, y te lo llevamos todo junto. Para oficinas de todas las islas Canarias.">
+    antetitulo="Empresas y organismos públicos"
+    titulo="Material de oficina para empresas y organismos de Tenerife"
+    entradilla="Un proveedor para toda tu oficina: folios, archivo, tóner y cartuchos en un solo pedido, y te lo llevamos todo junto. Para oficinas de todas las islas Canarias.">
     <div slot="extra" class="flex flex-wrap items-end gap-x-8 gap-y-5" data-al-ver="0.45">
       <CajaPedido class="w-44 shrink-0 sm:w-52" />
       {negocio.anios && (
@@ -124,7 +129,7 @@ const preguntas = [
 
   {/* QUÉ SUMINISTRAMOS */}
   <section class="mx-auto max-w-7xl px-4 pb-10 md:px-6 md:pb-20">
-    <Familias para="empresas" antetitulo="Para la oficina" titulo="Qué suministramos" />
+    <Familias para="empresas" antetitulo="Para la oficina" titulo="Qué suministramos a las oficinas" />
   </section>
 
   <Preguntas preguntas={preguntas} titulo="Preguntas de empresas y organismos" correo="empresa" etiqueta="Empresas" />

@@ -21,7 +21,8 @@ const d = negocio.direccion;
       </div>
       <div class="pie-columnas">
         <div>
-          <h2 class="pie-rotulo">Contacto</h2>
+          {/* 16-dic-2026: los rótulos del pie son texto, no H2: salían como títulos en las 8 páginas y no dicen nada de cada una */}
+          <p class="pie-rotulo">Contacto</p>
           {/* 16-nov-2026 (máster): los enlaces del pie llevan algo de alto para acertar con el dedo en el móvil */}
           <a href={telHref} class="pie-telefono">{negocio.telefono}</a>
           <a href={mailHref} class="pie-correo hover:underline">{negocio.email}</a>
@@ -29,7 +30,7 @@ const d = negocio.direccion;
         </div>
         <div>
           {/* 16-nov-2026 (Álvaro): horario resaltado, con su título */}
-          <h2 class="pie-rotulo">Horario</h2>
+          <p class="pie-rotulo">Horario</p>
           {negocio.horario
             ? <dl class="pie-horario">{filasHorario.map((f) => <><dt>{f.dias}</dt><dd>{f.horas}</dd></>)}</dl>
             : <p class="mt-3"><Pendiente /></p>}
@@ -38,7 +39,7 @@ const d = negocio.direccion;
           <AvisoCierres class="aviso-plegada" />
         </div>
         <div class="movil-sobra">
-          <h2 class="pie-rotulo">La web</h2>
+          <p class="pie-rotulo">La web</p>
           {/* 24-nov-2026 (móvil): cada enlace con 44 px de alto (antes 32), el mínimo de Apple y WCAG 2.5.5 para el dedo */}
           <ul class="mt-1.5 md:mt-3 md:space-y-1">
             {nav.map((n) => <li><a href={ruta(n.href)} class="inline-flex min-h-11 items-center hover:underline md:min-h-0 md:py-1">{n.label}</a></li>)}
