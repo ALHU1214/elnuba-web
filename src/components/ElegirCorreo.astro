@@ -111,6 +111,7 @@
       const li = document.createElement('li');
       const a = document.createElement('a');
       a.className = 'elegir-correo-opcion';
+      a.dataset.app = o.id; // para contar qué correo eligen (Consentimiento.astro)
       a.textContent = o.nombre;
       if (o.id === ultimo) a.insertAdjacentHTML('beforeend', ' <span class="elegir-correo-nota">· el último que usaste</span>');
       if (o.id === 'programa') {

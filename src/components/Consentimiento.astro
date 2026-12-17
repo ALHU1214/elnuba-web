@@ -134,5 +134,35 @@ const herramientas = [ga && 'Google Analytics', cl && 'Microsoft Clarity'].filte
     const e = leer();
     if (e) aplicar(e, null);
     else mostrar(false);
+
+    // Clics de contacto (17-dic-2026, Álvaro: «que cuenten cuánta gente le da a llamar, al correo o a copiar el correo»).
+    // Se mandan como eventos a Google Analytics y a Clarity, y solo si esa herramienta está cargada, es decir, si la
+    // persona la aceptó: quien rechaza o no contesta no cuenta. Eventos:
+    //   clic_llamar      → cualquier enlace tel: (también los de las tiendas)
+    //   clic_correo      → cualquier enlace mailto: (en el ordenador abre el menú para elegir el correo)
+    //   correo_elegido   → la opción que elige en ese menú (app = gmail, outlook, yahoo o programa)
+    //   copiar_correo    → los botones «Copiar» y el «Copiar la dirección» del menú
+    // `zona` dice en qué parte de la página estaba el botón (cabecera, barra-movil, pie o el id de su sección); la
+    // página ya la apunta Google Analytics solo. Fase de captura: cuenta aunque el menú del correo pare el enlace.
+    const enviar = (nombre: string, datos: Record<string, string>) => {
+      if (leer()?.ga && w.__gaCargado) w.gtag?.('event', nombre, datos);
+      if (leer()?.clarity && w.__clarityCargado) w.clarity?.('event', nombre);
+    };
+    const zona = (el: Element) => {
+      if (el.closest('#elegir-correo')) return 'menu-correo';
+      if (el.closest('.barra-contacto')) return 'barra-movil';
+      if (el.closest('header')) return 'cabecera';
+      if (el.closest('footer')) return 'pie';
+      return el.closest('section[id], [id]:not(main):not(body)')?.id || el.closest('section')?.className.split(' ')[0] || 'pagina';
+    };
+    document.addEventListener('click', (ev) => {
+      const el = (ev.target as Element).closest?.('a, button') as HTMLElement | null;
+      if (!el) return;
+      const href = el.getAttribute('href') || '';
+      if (href.startsWith('tel:')) enviar('clic_llamar', { zona: zona(el) });
+      else if (el.dataset.app) enviar('correo_elegido', { zona: 'menu-correo', app: el.dataset.app });
+      else if (href.startsWith('mailto:')) enviar('clic_correo', { zona: zona(el) });
+      else if (el.hasAttribute('data-copiar') || el.classList.contains('elegir-correo-copiar')) enviar('copiar_correo', { zona: zona(el) });
+    }, true);
   }
 </script>
