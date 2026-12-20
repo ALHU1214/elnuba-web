@@ -153,7 +153,11 @@ const herramientas = [ga && 'Google Analytics', cl && 'Microsoft Clarity'].filte
       if (el.closest('.barra-contacto')) return 'barra-movil';
       if (el.closest('header')) return 'cabecera';
       if (el.closest('footer')) return 'pie';
-      return el.closest('section[id], [id]:not(main):not(body)')?.id || el.closest('section')?.className.split(' ')[0] || 'pagina';
+      const sec = el.closest('section[id], [id]:not(main):not(body)') as HTMLElement | null;
+      if (sec?.id) return sec.id;
+      // Sin id: el título de su sección («para-quien-es», «como-pedir»…), para distinguir los botones en los informes
+      const titulo = el.closest('section')?.querySelector('h1, h2')?.textContent || '';
+      return titulo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'pagina';
     };
     document.addEventListener('click', (ev) => {
       const el = (ev.target as Element).closest?.('a, button') as HTMLElement | null;
