@@ -5,6 +5,7 @@
 // de la página, con la dirección en letra de revista y el mapa.
 // 16-nov-2026 (Álvaro): la Librería Mararía (Candelaria) no sale en ninguna parte de la web: no es ELNUBA y confundía.
 // Antes: título con foto, dos tarjetas con iconos en círculos y las dos tiendas iguales (la dirección salía dos veces).
+import { ruta } from '../lib/ruta';
 import Base from '../layouts/Base.astro';
 import Encabezado from '../components/Encabezado.astro';
 import CopiarCorreo from '../components/CopiarCorreo.astro';
@@ -106,6 +107,15 @@ const [usuarioCorreo, dominioCorreo] = negocio.email.split('@');
     </div>
   </section>
 
+
+  <section class="mx-auto max-w-7xl px-4 pb-12 md:px-6 md:pb-20">
+    <h2 class="text-3xl font-medium tracking-tight text-tinta">¿Qué material necesitas?</h2>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-gris">
+      Consulta el <a class="font-bold text-tinta underline underline-offset-4" href={ruta('/colegios/')}>material escolar para colegios</a>
+      o los <a class="font-bold text-tinta underline underline-offset-4" href={ruta('/empresas-y-organismos/')}>suministros de oficina para empresas y organismos</a>.
+      Si ya tienes la lista, envíanosla por correo y te preparamos un presupuesto.
+    </p>
+  </section>
 
   {/* 16-nov-2026 (Álvaro): fuera la franja con la razón social y el CIF; ya salen en el pie de todas las páginas y en el aviso legal */}
 </Base>
