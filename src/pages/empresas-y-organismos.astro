@@ -42,7 +42,7 @@ const preguntas = [
   // 24-nov-2026: confirmado por Gonzalo (pregunta 13)
   { p: '¿Hacen factura electrónica?', r: 'Sí. A organismos públicos y a cualquier empresa o cliente que la necesite.' },
   { p: '¿Me llevan el pedido a la oficina?', r: 'Sí, te lo llevamos a tu oficina. Si lo prefieres, también puedes recogerlo en nuestro almacén de Los Majuelos (La Laguna).' },
-  { p: '¿Reparten a todas las islas?', r: `Sí, a todas las islas Canarias: ${listaIslas}.` },
+  { p: '¿En qué islas entregan material de oficina?', r: `Entregamos en ${listaIslas}. Para pedir presupuesto, indica los artículos, las cantidades y el municipio de destino. Si necesitas tóner o cartuchos, añade la referencia o el modelo de impresora.` },
   // 15-nov-2026: antes preguntaba por mobiliario, que no venden (Álvaro)
   // 16-dic-2026: «folios» se busca 100-1.000 veces al mes en Canarias (planificador de Google Ads)
   { p: '¿Tienen folios?', r: 'Sí. Folios y papel para la oficina, junto con el resto del material: archivo, escritura, tóner y cartuchos. Te lo llevamos todo en el mismo pedido.' },
@@ -52,7 +52,7 @@ const preguntas = [
 ---
 <Base
   titulo="Material y suministros de oficina en Tenerife y Canarias · ELNUBA"
-  descripcion="Material de oficina para empresas, despachos y organismos de Tenerife y Canarias: folios, archivo, tóner y cartuchos. Te lo llevamos a la oficina."
+  descripcion="Suministros de oficina para empresas y organismos de Tenerife y el resto de Canarias. Pide presupuesto con entrega en tu oficina y factura electrónica."
   servicio={servicios.empresas}
   correo="empresa">
 
@@ -67,8 +67,8 @@ const preguntas = [
     correo="empresa"
     miga="Empresas y organismos"
     antetitulo="Empresas y organismos públicos"
-    titulo="Material de oficina para empresas y organismos de Tenerife"
-    entradilla="Un proveedor para toda tu oficina: folios, archivo, tóner y cartuchos en un solo pedido, y te lo llevamos todo junto. Para oficinas de todas las islas Canarias.">
+    titulo="Material de oficina para empresas y organismos de Canarias"
+    entradilla="Desde nuestro almacén de Los Majuelos, en Tenerife, suministramos folios, material de archivo, tóner y cartuchos a oficinas de las ocho islas.">
     <div slot="extra" class="flex flex-wrap items-end gap-x-8 gap-y-5" data-al-ver="0.45">
       <CajaPedido class="w-44 shrink-0 sm:w-52" />
       {negocio.anios && (
@@ -134,7 +134,7 @@ const preguntas = [
 
   <Preguntas preguntas={preguntas} titulo="Preguntas de empresas y organismos" correo="empresa" etiqueta="Empresas" />
 
-  <LlamadaFinal correo="empresa" titulo="¿Qué necesita tu oficina?" texto="Cuéntanos lo que necesitas y te preparamos el presupuesto." />
+  <LlamadaFinal correo="empresa" titulo="¿Qué necesita tu oficina?" texto="Envíanos tu lista con las cantidades, la isla y el municipio de entrega." />
 </Base>
 {/* Las rutas del mapa se dibujan cuando el mapa se ve: data-al-ver (Efectos.astro). Mientras, la animación espera parada
      (global.css, .mapa-oscuro); sin JavaScript o con "reducir movimiento", el mapa sale ya dibujado */}

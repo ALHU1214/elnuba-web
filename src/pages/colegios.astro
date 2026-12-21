@@ -25,7 +25,7 @@ const preguntas = [
   { p: '¿Suministran libros de texto?', r: 'Sí. Además de material escolar, de dibujo y de pintura, suministramos libros de texto a centros educativos.' },
   { p: '¿Nos llevan el material al centro?', r: 'Sí, te lo llevamos al centro. Si lo prefieres, también puedes recogerlo en nuestro almacén de Los Majuelos (La Laguna).' },
   { p: '¿Trabajan con colegios públicos y privados?', r: 'Sí, con los dos.' },
-  { p: '¿Trabajan con colegios de todas las islas?', r: `Sí, con colegios de todas las islas Canarias: ${listaIslas}.` },
+  { p: '¿Cómo pido material escolar desde otra isla?', r: `Envíanos la lista con las cantidades, el nombre del centro, la isla y el municipio de entrega. Si pides libros de texto, incluye el ISBN de cada título si lo tienes. Atendemos a centros de ${listaIslas}.` },
   { p: '¿Tienen libros infantiles y material de dibujo y pintura?', r: 'Sí, además de papel, cuadernos, escritura, archivo y agendas.' },
 ];
 ---
@@ -39,8 +39,8 @@ const preguntas = [
     correo="colegio"
     miga="Colegios"
     antetitulo="Colegios y centros educativos"
-    titulo="Material escolar al por mayor para colegios de Tenerife"
-    entradilla="Para colegios públicos y privados de todas las islas Canarias. Mándanos la lista de material de tu centro y te preparamos el presupuesto.">
+    titulo="Material escolar al por mayor para colegios de Canarias"
+    entradilla="Desde Los Majuelos, en Tenerife, enviamos material y libros de texto a colegios públicos y privados de las ocho islas. Mándanos tu lista y te preparamos el presupuesto.">
     <div slot="lateral" class="h-full">
       {/* 13-nov-2026 (Álvaro: "más decorado"): lápices de colores que asoman por abajo (Lapices.astro).
           16-nov-2026 (máster): el "+35" y sus textos, con el mismo grosor que en el inicio, Empresas y Nosotros (aquí
@@ -113,6 +113,6 @@ const preguntas = [
 
   <Preguntas preguntas={preguntas} titulo="Preguntas de los colegios" correo="colegio" etiqueta="Colegios" />
 
-  <LlamadaFinal correo="colegio" titulo="¿Tienes ya la lista de material?" texto="Mándanosla y te preparamos el presupuesto del centro." />
+  <LlamadaFinal correo="colegio" titulo="¿Tienes ya la lista de material?" texto="Indica las cantidades y en qué isla y municipio está el centro." />
 </Base>
 {/* El subrayador y las casillas se marcan cuando se ven: data-al-ver (Efectos.astro). Si el script no llega, todo se ve marcado */}

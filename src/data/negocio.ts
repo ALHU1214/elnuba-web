@@ -80,9 +80,9 @@ export const correos = {
   general: correo('Presupuesto de material',
     'Hola:\n\nQuería pedir presupuesto para este material:\n- \n- \n- \n\nCentro o empresa: \nIsla y municipio de entrega: \nTeléfono de contacto: \n\nGracias.'),
   colegio: correo('Presupuesto de material escolar',
-    'Hola:\n\nLes envío la lista de material de nuestro centro para que nos preparen el presupuesto (la adjunto o la copio aquí):\n\n\nNombre del centro: \nIsla y municipio: \nTeléfono de contacto: \n\nGracias.'),
+    'Hola:\n\nLes envío la lista de material de nuestro centro con las cantidades para que nos preparen el presupuesto. La adjunto o la copio aquí:\n\n\nNombre del centro: \nIsla y municipio de entrega: \nTeléfono de contacto: \n\nGracias.'),
   empresa: correo('Presupuesto de material de oficina',
-    'Hola:\n\nNecesitamos presupuesto para este material:\n- \n- \n- \n\nEmpresa u organismo: \nDirección de entrega: \nTeléfono de contacto: \n\nGracias.'),
+    'Hola:\n\nNecesitamos presupuesto para los siguientes artículos y cantidades:\n- \n- \n- \n\nEmpresa u organismo: \nIsla y municipio de entrega: \nDirección de entrega: \nTeléfono de contacto: \n\nGracias.'),
   articulo: correo('Consulta por un artículo',
     'Hola:\n\n¿Tienen este artículo?\n- Artículo y marca: \n- Cantidad: \n\nTeléfono de contacto: \n\nGracias.'),
 };

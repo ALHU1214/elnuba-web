@@ -22,8 +22,8 @@ const mapa = (q: string) => `https://www.google.com/maps/search/?api=1&query=${e
 
 // Servicio principal de cada página de cliente (va en su propia página y la ficha de la empresa apunta a él)
 export const servicios = {
-  colegios: { nombre: 'Suministro de material escolar a colegios y centros educativos', descripcion: 'Material escolar, libros de texto y material de dibujo y pintura para colegios públicos y privados. El centro manda su lista de material y ELNUBA le prepara el presupuesto.', publico: 'Colegios y centros educativos' },
-  empresas: { nombre: 'Suministro de material de oficina a empresas y organismos públicos', descripcion: 'Material de oficina, folios, archivo, tóner y cartuchos para empresas, despachos y organismos públicos, con entrega en la oficina.', publico: 'Empresas, despachos y organismos públicos' },
+  colegios: { nombre: 'Suministro de material escolar a colegios y centros educativos', descripcion: 'Material escolar, libros de texto y material de dibujo y pintura para colegios públicos y privados. Presupuesto por artículo y entrega en centros de las ocho islas Canarias.', publico: 'Colegios y centros educativos' },
+  empresas: { nombre: 'Suministro de material de oficina a empresas y organismos públicos', descripcion: 'Material de oficina, folios, archivo, tóner y cartuchos para empresas, despachos y organismos públicos, con entrega en oficinas de las ocho islas Canarias.', publico: 'Empresas, despachos y organismos públicos' },
 };
 export type Servicio = (typeof servicios)[keyof typeof servicios];
 
@@ -132,7 +132,7 @@ export function grafo(o: { inicio: string; canonica?: string; titulo: string; de
       description: o.servicio.descripcion,
       url: o.canonica,
       provider: { '@id': idNegocio },
-      areaServed: { '@type': 'AdministrativeArea', name: 'Islas Canarias' },
+      areaServed: negocioLd.areaServed,
       audience: { '@type': 'Audience', audienceType: o.servicio.publico },
     });
   }
