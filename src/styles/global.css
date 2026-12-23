@@ -1149,8 +1149,7 @@ header[data-con-sombra] .barra { box-shadow: 0 2px 6px rgb(19 32 58 / .07), 0 18
   .pie-columnas > :nth-child(2) { grid-column: 1 / -1; } /* sin "La web", el horario va a lo ancho */
   .pie-horario dt { white-space: nowrap; }
 
-  /* Dibujos grandes, algo más pequeños: el +35 de Nosotros y la caja del pedido de Empresas */
-  .anios-trazo { max-width: 15rem; }
+  /* Dibujo grande, algo más pequeño: la caja del pedido de Empresas */
   .encabezado-extra .caja-pedido { width: 8.5rem; }
 }
 /* Servicios en el móvil (hasta 639 px; desde 640 van en tres columnas): los tres en un solo bloque, en filas separadas
@@ -1343,13 +1342,7 @@ header[data-con-sombra] .barra { box-shadow: 0 2px 6px rgb(19 32 58 / .07), 0 18
   .error .entra > ul { margin-top: 1.5rem; }
   .error-dibujo { width: min(100%, 18rem); margin-top: 1.25rem; }
 
-  /* --- 13. Nosotros, el +35 que se escribe solo: en el ordenador acompaña al texto en su columna; en el móvil iba
-     encima, a 240 px de ancho, y empujaba el título y el texto casi media pantalla. Ahora va más pequeño y en una
-     línea con «años en el sector» (se sigue escribiendo a boli al verse) */
-  div.anios-caja { display: flex; align-items: flex-end; gap: .75rem; }
-  .anios-trazo { flex: none; width: 8rem; max-width: none; }
-  .anios-pie { margin: 0 0 .35rem; }
-  section.seccion-anios > .grid { gap: 1.5rem; }
+  /* (13. El +35 de Nosotros va desde el 23-dic-2026 en la esquina de su foto: estilos en nosotros.astro) */
 }
 
 @media (max-width: 639px) {

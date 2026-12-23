@@ -1,0 +1,28 @@
+---
+// Foto con sus recortes propios (23-dic-2026, Nosotros). Como Foto.astro, pero diciendo a mano los anchos de cada
+// recorte: el del ordenador (<nombre>-<ancho>) y, si lo hay, el del móvil y la tableta (<nombre>-m-<ancho>, por debajo de
+// 1024 px). En el móvil no se ofrecen los anchos grandes: más del doble del hueco no se nota y pesa más.
+// Los archivos (AVIF y WebP) los genera proyecto/fotos_nosotros.py.
+import { ruta } from '../lib/ruta';
+
+interface Props {
+  nombre: string; alt: string; anchos: number[]; formato: number; sizes: string;
+  anchosMovil?: number[]; formatoMovil?: number; sizesMovil?: string; class?: string;
+}
+const { nombre, alt, anchos, formato, sizes, anchosMovil, formatoMovil = 4 / 3, sizesMovil = '100vw', class: clase } = Astro.props;
+const juego = (ext: string, lista: number[], sufijo = '') => lista.map((a) => `${ruta(`/img/${nombre}${sufijo}-${a}.${ext}`)} ${a}w`).join(', ');
+const telefono = anchosMovil?.filter((a) => a <= 800);
+const ancho = anchos[anchos.length - 1];
+const medidasMovil = anchosMovil && { width: anchosMovil[anchosMovil.length - 1], height: Math.round(anchosMovil[anchosMovil.length - 1] / formatoMovil) };
+---
+<picture>
+  {anchosMovil && telefono && medidasMovil && ['avif', 'webp'].map((ext) => (
+    <>
+      <source media="(max-width: 639px)" type={`image/${ext}`} srcset={juego(ext, telefono, '-m')} sizes={sizesMovil} {...medidasMovil} />
+      <source media="(max-width: 1023px)" type={`image/${ext}`} srcset={juego(ext, anchosMovil, '-m')} sizes={sizesMovil} {...medidasMovil} />
+    </>
+  ))}
+  <source type="image/avif" srcset={juego('avif', anchos)} sizes={sizes} />
+  <img src={ruta(`/img/${nombre}-${anchos[0]}.webp`)} srcset={juego('webp', anchos)} sizes={sizes} alt={alt} width={ancho} height={Math.round(ancho / formato)}
+       loading="lazy" decoding="async" class={clase} />
+</picture>
