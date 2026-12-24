@@ -48,6 +48,9 @@ const herramientas = [ga && 'Google Analytics', cl && 'Microsoft Clarity'].filte
     const casilla = (n: string) => aviso.querySelector<HTMLInputElement>(`input[name="${n}"]`);
     const boton = (n: string) => aviso.querySelector<HTMLButtonElement>(`[data-cookies="${n}"]`)!;
     const w = window as any;
+    // 24-dic-2026 (Álvaro: que no se cuente nada desde su PC ni su móvil): el navegador marcado con ?no-contar (Base.astro,
+    // que corre antes) no carga Analytics ni Clarity aunque acepte las cookies.
+    const noContar = (() => { try { return Boolean(localStorage.getItem('elnuba-no-contar')); } catch { return false; } })();
 
     const leer = (): Eleccion | null => {
       try {
@@ -59,7 +62,7 @@ const herramientas = [ga && 'Google Analytics', cl && 'Microsoft Clarity'].filte
 
     // Carga de cada herramienta (solo se llama con el consentimiento dado)
     const cargarGa = () => {
-      if (!idGa || w.__gaCargado) return;
+      if (!idGa || noContar || w.__gaCargado) return;
       w.__gaCargado = true;
       w.dataLayer = w.dataLayer || [];
       w.gtag = function () { w.dataLayer.push(arguments); };
@@ -73,7 +76,7 @@ const herramientas = [ga && 'Google Analytics', cl && 'Microsoft Clarity'].filte
       document.head.append(s);
     };
     const cargarClarity = () => {
-      if (!idClarity || w.__clarityCargado) return;
+      if (!idClarity || noContar || w.__clarityCargado) return;
       w.__clarityCargado = true;
       w.clarity = w.clarity || function () { (w.clarity.q = w.clarity.q || []).push(arguments); };
       const s = document.createElement('script');
@@ -131,6 +134,7 @@ const herramientas = [ga && 'Google Analytics', cl && 'Microsoft Clarity'].filte
     // "Configurar cookies" del pie: vuelve a abrir el aviso con las opciones
     document.querySelectorAll('[data-cookies-abrir]').forEach((b) => b.addEventListener('click', () => { mostrar(true); boton('guardar').focus(); }));
 
+    if (noContar) borrarCookies(['_ga', '_clck', '_clsk']);
     const e = leer();
     if (e) aplicar(e, null);
     else mostrar(false);

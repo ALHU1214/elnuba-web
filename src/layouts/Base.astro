@@ -80,14 +80,16 @@ const robots = !PUBLICADA ? 'noindex, nofollow' : indexar ? null : 'noindex, fol
     {hayAnalitica && <Consentimiento />}
     {/* 6-dic-2026: contador de visitas sin cookies (Cloudflare Web Analytics, solo el script; no pasa por su proxy). No guarda nada en el dispositivo, por eso no depende del aviso de cookies. Ver `contador` en negocio.ts */}
     {/* 7-dic-2026 (Álvaro: «que este PC no cuente»): abriendo la web una vez con ?no-contar, ese navegador deja de contar
-         para siempre (se apunta en su localStorage); con ?contar vuelve a contar. Para no inflar las visitas con las pruebas. */}
+         para siempre (se apunta en su localStorage); con ?contar vuelve a contar. Para no inflar las visitas con las pruebas.
+         24-dic-2026: vale también ?no-medir / ?medir, y tampoco cargan Analytics ni Clarity (Consentimiento.astro). */}
     {hayContador && <script is:inline define:vars={{ token: contador.cloudflare }}>
       (function () {
         try {
           var p = new URLSearchParams(location.search);
-          if (p.has('no-contar')) localStorage.setItem('elnuba-no-contar', '1');
-          if (p.has('contar')) localStorage.removeItem('elnuba-no-contar');
-          if (p.has('no-contar') || p.has('contar')) history.replaceState(null, '', location.pathname + location.hash);
+          var no = p.has('no-contar') || p.has('no-medir'), si = p.has('contar') || p.has('medir');
+          if (no) localStorage.setItem('elnuba-no-contar', '1');
+          if (si) localStorage.removeItem('elnuba-no-contar');
+          if (no || si) history.replaceState(null, '', location.pathname + location.hash);
           if (localStorage.getItem('elnuba-no-contar')) return;
         } catch (e) { /* sin localStorage: cuenta como siempre */ }
         var s = document.createElement('script');
