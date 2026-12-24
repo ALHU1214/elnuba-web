@@ -2,7 +2,7 @@
 // Mismo criterio que aimanganell.com: un grafo con la empresa, la web y cada página, unido por @id,
 // y la ficha de la empresa entera en todas las páginas. Solo datos reales que también se ven en la web.
 // Lo que falta (horario, condiciones) se añade solo cuando se rellene en negocio.ts.
-import { negocio, tiendas, islas, horarioTramos, horarioLd } from './negocio';
+import { negocio, islas, horarioTramos, horarioLd } from './negocio';
 import { diasEspecialesLd } from './cierres';
 import { familiasPara } from './catalogo';
 
@@ -18,7 +18,8 @@ export const paginas = [
 export const descripcionNegocio =
   'Distribución de papelería, material escolar y de oficina desde Los Majuelos (La Laguna, Tenerife) para colegios, empresas y organismos públicos de todas las islas Canarias.';
 
-const mapa = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+// 24-dic-2026: la ficha exacta de Google (su número de ficha), no una búsqueda, para que Google una la web con ella sin dudas
+const fichaGoogle = 'https://www.google.com/maps?cid=11145478929914445390';
 
 // Servicio principal de cada página de cliente (va en su propia página y la ficha de la empresa apunta a él)
 export const servicios = {
@@ -32,7 +33,6 @@ export function grafo(o: { inicio: string; canonica?: string; titulo: string; de
   const d = negocio.direccion;
   const idNegocio = `${o.inicio}#negocio`;
   const idWeb = `${o.inicio}#web`;
-  const majuelos = tiendas[0];
 
   const negocioLd = {
     '@type': 'Store',
@@ -55,7 +55,7 @@ export function grafo(o: { inicio: string; canonica?: string; titulo: string; de
       addressRegion: d.provincia,
       addressCountry: 'ES',
     },
-    hasMap: mapa(majuelos.mapa),
+    hasMap: fichaGoogle,
     areaServed: { '@type': 'AdministrativeArea', name: 'Islas Canarias', containsPlace: islas.map((name) => ({ '@type': 'Place', name })) },
     contactPoint: {
       '@type': 'ContactPoint',
