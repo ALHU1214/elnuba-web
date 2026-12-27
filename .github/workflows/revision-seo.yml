@@ -1,5 +1,5 @@
 # Revisa el SEO de la web construida antes de aceptar un cambio propuesto (pull request) a main.
-# No publica nada ni usa claves. Lo que comprueba está en scripts/revision_seo.py.
+# No publica nada ni usa claves. Lo que comprueba, y qué es crítico y qué es solo un aviso, está en scripts/revision_seo.py.
 name: Revisión SEO de ELNUBA
 on:
   pull_request:

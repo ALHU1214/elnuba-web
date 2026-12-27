@@ -1,12 +1,16 @@
 """Revisión local del HTML estático de ELNUBA, sin red ni credenciales.
 
 Se pasa a dist/ después de construir la web: python scripts/revision_seo.py
-Revisa las páginas de RUTAS y cualquier otra que se añada al sitemap.
+Revisa las páginas de RUTAS y cualquier otra que se añada al sitemap. Dos niveles:
+- Crítico: puede sacar páginas de Google (no están, van bloqueadas, sin título, con otra canónica o sin sitemap).
+  Para la publicación.
+- Aviso: se puede mejorar, pero no hace daño ya (una descripción repetida, por ejemplo). Se publica igual, para no
+  dejar sin actualizar los horarios.
 """
 from html.parser import HTMLParser
 from pathlib import Path
 import xml.etree.ElementTree as ET
-import json, re, sys
+import json, os, re, sys
 
 BASE = "https://elnuba.com"
 RUTAS = ("/", "/colegios/", "/empresas-y-organismos/", "/nosotros/", "/contacto/")
@@ -67,61 +71,67 @@ def bloqueadas(robots, rutas):
     return [r for r in rutas if any(re.match(x, r) for x in patrones)]
 
 def revisar(root):
-    errores, titulos, descripciones = [], {}, {}
+    """Devuelve (críticos, avisos)."""
+    criticos, avisos, titulos, descripciones = [], [], {}, {}
     try:
         urls = {e.text for e in ET.parse(root/"sitemap.xml").iterfind(".//{*}loc")}
     except (OSError, ET.ParseError):
-        errores.append("Sitemap ausente o XML no válido")
+        criticos.append("Sitemap ausente o XML no válido")
         urls = set()
     ajenas = sorted(u or "(vacía)" for u in urls if not (u or "").startswith(BASE+"/"))
-    errores += ["Dirección de otro dominio en el sitemap: "+u for u in ajenas]
+    avisos += ["Dirección de otro dominio en el sitemap: "+u for u in ajenas]
     nuevas = sorted(u[len(BASE):] for u in urls if u and u.startswith(BASE+"/"))
     rutas = (*RUTAS, *(r for r in nuevas if r not in RUTAS))
     robots = root/"robots.txt"
     if not robots.is_file():
-        errores.append("Falta robots.txt")
+        avisos.append("Falta robots.txt")
     else:
         contenido = robots.read_text(encoding="utf-8")
-        errores += [r+" bloqueada en robots.txt" for r in bloqueadas(contenido, rutas)]
+        criticos += [r+" bloqueada en robots.txt" for r in bloqueadas(contenido, rutas)]
         if BASE+"/sitemap.xml" not in contenido:
-            errores.append("Falta el enlace al sitemap en robots.txt")
+            avisos.append("Falta el enlace al sitemap en robots.txt")
     for ruta in rutas:
         url = BASE + ruta
         if url not in urls:
-            errores.append(ruta+" ausente del sitemap")
+            avisos.append(ruta+" ausente del sitemap")
         p = leer(root, ruta)
         if p is None:
-            errores.append(ruta+" HTML ausente")
+            criticos.append(ruta+" HTML ausente")
             continue
         for campo, lista in (("título",p.titulos), ("H1",p.h1), ("descripción",p.descripciones)):
             if len(lista)!=1 or not lista[0].strip():
-                errores.append(ruta+" revisar "+campo)
-        if p.canonicas != [url]:
-            errores.append(ruta+" canónica inesperada")
+                sin_titulo = campo == "título" and not any(x.strip() for x in lista)
+                (criticos if sin_titulo else avisos).append(ruta+" revisar "+campo)
+        if any(c != url for c in p.canonicas):
+            criticos.append(ruta+" canónica inesperada")
+        elif len(p.canonicas) != 1:
+            avisos.append(ruta+" revisar canónica")
         if re.search(r"\b(noindex|none)\b"," ".join(p.robots)):
-            errores.append(ruta+" bloqueada para indexación")
+            criticos.append(ruta+" bloqueada para indexación")
         for campo, lista, vistos in (("título",p.titulos,titulos), ("descripción",p.descripciones,descripciones)):
             clave = " ".join(lista[0].casefold().split()) if lista else ""
             if clave and clave in vistos:
-                errores.append(ruta+" "+campo+" igual que en "+vistos[clave])
+                avisos.append(ruta+" "+campo+" igual que en "+vistos[clave])
             vistos.setdefault(clave, ruta)
         if not p.datos:
-            errores.append(ruta+" sin datos estructurados")
+            avisos.append(ruta+" sin datos estructurados")
         for bloque in p.datos:
             try:
                 json.loads(bloque)
             except ValueError:
-                errores.append(ruta+" datos estructurados no válidos")
+                avisos.append(ruta+" datos estructurados no válidos")
     for ruta in SIN_INDEXAR:
         p = leer(root, ruta)
         if p is not None and "noindex" not in " ".join(p.robots):
-            errores.append(ruta+" ha perdido el noindex")
-    return errores
+            avisos.append(ruta+" ha perdido el noindex")
+    return criticos, avisos
 
 if __name__=="__main__":
-    errores = revisar(Path("dist"))
-    for error in errores:
-        print(error)
-    if errores:
-        sys.exit(1)
-    print("Todas las páginas pasan las comprobaciones SEO del HTML generado.")
+    criticos, avisos = revisar(Path("dist"))
+    en_github = os.environ.get("GITHUB_ACTIONS") == "true"  # allí salen como anotaciones de la ejecución
+    for nivel, marca, lista in (("CRÍTICO","error",criticos), ("Aviso","warning",avisos)):
+        for texto in lista:
+            print(f"::{marca} title=SEO::{texto}" if en_github else f"{nivel}: {texto}")
+    if criticos:
+        sys.exit("Hay errores críticos de SEO: no se debe publicar.")
+    print("Sin errores críticos de SEO." + (" Hay avisos por revisar." if avisos else ""))

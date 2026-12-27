@@ -55,7 +55,7 @@ jobs:
         run: gh api -X PUT repos/${{ github.repository }}/actions/workflows/publicar.yml/enable
         env:
           GH_TOKEN: ${{ github.token }}
-      # Si el SEO se ha roto (scripts/revision_seo.py), no se publica: se queda la web que ya estaba.
+      # Un error crítico de SEO (scripts/revision_seo.py) para aquí y se queda la web que ya estaba; los avisos no paran nada.
       - run: python3 scripts/revision_seo.py
         if: steps.huella.outputs.publicar == 'true'
       - uses: actions/upload-pages-artifact@v3

@@ -16,68 +16,90 @@ class Revision(unittest.TestCase):
             f.parent.mkdir(exist_ok=True)
             f.write_text(f'<title>{r}</title><meta name="description" content="Texto {r}"><script type="application/ld+json">{{"@type":"WebPage"}}</script><link rel="canonical" href="{BASE}{r}"><h1><span>Empresa</span></h1>')
         self.f=self.root/"index.html"
+    def critico(self, *textos):
+        """Todo lo que hay es crítico (y es justo eso, si se dice)."""
+        criticos, avisos = revisar(self.root)
+        self.assertTrue(criticos)
+        if textos:
+            self.assertEqual((criticos, avisos), (list(textos), []))
+    def aviso(self, *textos):
+        criticos, avisos = revisar(self.root)
+        self.assertEqual(criticos, [])
+        self.assertTrue(avisos)
+        if textos:
+            self.assertEqual(avisos, list(textos))
+    def bien(self):
+        self.assertEqual(revisar(self.root), ([], []))
     def test_correcto(self):
-        self.assertEqual(revisar(self.root),[])
-    def test_errores(self):
+        self.bien()
+    def test_criticos(self):
         original=self.f.read_text()
-        for cambio in ['<meta name="robots" content="noindex">','<h1>Otro</h1>','<title>Otro</title>', '<link rel="canonical" href="/">']:
-            with self.subTest(cambio=cambio):
-                self.f.write_text(original+cambio)
-                self.assertTrue(revisar(self.root))
+        for antes, despues in (("<h1>", NOINDEX+"<h1>"), ("<title>/</title>", ""), ("<title>/</title>", "<title> </title>"),
+                               ("<h1>", '<link rel="canonical" href="/"><h1>'), (BASE+"/", "https://elnuba.es/")):
+            with self.subTest(despues=despues):
+                self.f.write_text(original.replace(antes, despues))
+                self.critico()
+    def test_avisos(self):
+        original=self.f.read_text()
+        for antes, despues in (("<h1>", "<h1>Otro</h1><h1>"), ("<h1>", "<title>Otro</title><h1>"), ('name="description"', ""),
+                               (f'<link rel="canonical" href="{BASE}/">', "")):
+            with self.subTest(despues=despues):
+                self.f.write_text(original.replace(antes, despues))
+                self.aviso()
     def test_sitemap(self):
         (self.root/"sitemap.xml").write_text("incorrecto")
-        self.assertTrue(revisar(self.root))
+        self.critico()
     def test_ausente(self):
         self.f.unlink()
-        self.assertTrue(revisar(self.root))
+        self.critico("/ HTML ausente")
     def test_robots(self):
         with (self.root/"robots.txt").open("a") as f:
             f.write("\nDisallow: /\n")
-        self.assertTrue(revisar(self.root))
+        self.critico()
     def test_repetido(self):
         self.f.write_text(self.f.read_text().replace('<title>/','<title>/colegios/'))
-        self.assertTrue(revisar(self.root))
+        self.aviso("/colegios/ título igual que en /")
     def test_robots_parcial(self):
         original=(self.root/"robots.txt").read_text()
         for regla in ("/colegios/", "/*", "/col*", "/colegios/$"):
             with self.subTest(regla=regla):
                 (self.root/"robots.txt").write_text(original+"\nDisallow: "+regla+"\n")
-                self.assertIn("/colegios/ bloqueada en robots.txt", revisar(self.root))
+                self.assertIn("/colegios/ bloqueada en robots.txt", revisar(self.root)[0])
         for regla in ("", "/otra/"):
             with self.subTest(regla=regla):
                 (self.root/"robots.txt").write_text(original+"\nDisallow: "+regla+"\n")
-                self.assertEqual(revisar(self.root), [])
+                self.bien()
     def test_icono_con_titulo(self):
         self.f.write_text(self.f.read_text()+"<svg><title>Icono</title></svg>")
-        self.assertEqual(revisar(self.root), [])
+        self.bien()
     def test_pagina_nueva_en_sitemap(self):
         mapa=self.root/"sitemap.xml"
         mapa.write_text(mapa.read_text().replace("</urlset>", f"<url><loc>{BASE}/nueva/</loc></url></urlset>"))
-        self.assertEqual(revisar(self.root), ["/nueva/ HTML ausente"])
+        self.critico("/nueva/ HTML ausente")
         (self.root/"nueva").mkdir()
         (self.root/"nueva/index.html").write_text(self.f.read_text().replace(BASE+"/", BASE+"/nueva/")
             .replace("<title>/", "<title>/nueva/").replace("Texto /", "Texto /nueva/"))
-        self.assertEqual(revisar(self.root), [])
+        self.bien()
     def test_otro_dominio_en_sitemap(self):
         mapa=self.root/"sitemap.xml"
         mapa.write_text(mapa.read_text().replace("</urlset>", "<url><loc>https://elnuba.es/</loc></url></urlset>"))
-        self.assertTrue(revisar(self.root))
+        self.aviso()
     def test_descripcion_repetida(self):
         self.f.write_text(self.f.read_text().replace("Texto /", "Texto /colegios/"))
-        self.assertEqual(revisar(self.root), ["/colegios/ descripción igual que en /"])
+        self.aviso("/colegios/ descripción igual que en /")
     def test_datos_estructurados(self):
         original=self.f.read_text()
         for cambio in ("{", ""):
             with self.subTest(cambio=cambio):
                 self.f.write_text(original.replace('{"@type":"WebPage"}', cambio))
-                self.assertEqual(revisar(self.root), ["/ datos estructurados no válidos"])
+                self.aviso("/ datos estructurados no válidos")
     def test_legales(self):
         (self.root/"privacidad").mkdir()
         legal=self.root/"privacidad/index.html"
         legal.write_text("<title>Privacidad</title>"+NOINDEX)
-        self.assertEqual(revisar(self.root), [])
+        self.bien()
         legal.write_text("<title>Privacidad</title>")
-        self.assertEqual(revisar(self.root), ["/privacidad/ ha perdido el noindex"])
+        self.aviso("/privacidad/ ha perdido el noindex")
 
 if __name__=="__main__":
     unittest.main()
