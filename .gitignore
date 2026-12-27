@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .astro/
+# La escribe scripts/huella.mjs en cada publicación
+public/huella.txt
 
 # Documentos internos: el repositorio es público (GitHub Pages gratis). No se suben nunca.
 proyecto/

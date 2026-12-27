@@ -22,16 +22,17 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# 27-dic-2026: la de cada día solo construye y publica si la web se vería distinta (scripts/huella.mjs).
 jobs:
   construir:
     runs-on: ubuntu-latest
+    outputs:
+      publicar: ${{ steps.huella.outputs.publicar }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
       - name: Días cerrados de la ficha de Google
         run: node scripts/cierres-google.mjs
         env:
@@ -39,7 +40,13 @@ jobs:
           GBP_CLIENT_SECRET: ${{ secrets.GBP_CLIENT_SECRET }}
           GBP_REFRESH_TOKEN: ${{ secrets.GBP_REFRESH_TOKEN }}
           GBP_LOCATION: ${{ vars.GBP_LOCATION }}
+      - name: ¿Ha cambiado algo?
+        id: huella
+        run: node scripts/huella.mjs
+      - run: npm ci
+        if: steps.huella.outputs.publicar == 'true'
       - run: npm run build
+        if: steps.huella.outputs.publicar == 'true'
       # GitHub apaga las tareas programadas de un repositorio que pasa 60 días sin cambios; volver a activarla cada día
       # lo evita. Si falla, no importa: la web ya está construida.
       - name: Mantener activa la publicación diaria
@@ -49,11 +56,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v3
+        if: steps.huella.outputs.publicar == 'true'
         with:
           path: dist
 
   publicar:
     needs: construir
+    if: needs.construir.outputs.publicar == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
